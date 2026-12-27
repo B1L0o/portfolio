@@ -2,6 +2,13 @@
 import { THREE, C } from './core.js';
 
 export const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+// Le téléphone peut couper la 3D faute de mémoire : on le dit au lieu de laisser un écran blanc
+renderer.domElement.addEventListener('webglcontextlost', e => {
+  e.preventDefault();
+  const d = document.createElement('div'); d.className = 'boot-err fixed';
+  d.innerHTML = '<strong>The 3D view stopped (the device ran out of graphics memory).</strong><span>Reload, and tick “Lite mode” on the welcome screen.</span><button type="button">Reload</button>';
+  d.querySelector('button').onclick = () => location.reload(); document.body.append(d);
+});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputEncoding = THREE.sRGBEncoding;
@@ -14,7 +21,16 @@ export const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(C(0xbfeaff), 120, 380);
 // ---------- Mode allégé : ombres, miroirs et haute résolution coupés sur les machines modestes ----------
 // Choix mémorisé (ou ?lite=1 / ?lite=0 dans l'URL), sinon détection : rendu logiciel, écran tactile, peu de mémoire ou de cœurs
-export const perf = { lite: false, mirrors: [] };
+export const perf = { lite: false, mirrors: [], fakes: [] };   // fakes : sols brillants qui remplacent les miroirs en mode allégé
+export const fakeMirrorMat = (() => {
+  // Faux miroir (mode allégé) : dégradé non éclairé qui imite le reflet du ciel, sans second rendu de la scène
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(128, 128, 10, 128, 128, 181);
+  gr.addColorStop(0, '#74c8f2'); gr.addColorStop(0.45, '#a6dcf2'); gr.addColorStop(1, '#cbe8ee');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
+  return new THREE.MeshBasicMaterial({ map: tex });
+})();
 {
   let saved = null;
   try { saved = localStorage.getItem('lite'); } catch (e) { /* stockage indisponible */ }
@@ -128,6 +144,7 @@ export function setLite(on, remember = false) {
   renderer.setPixelRatio(on ? 1 : Math.min(devicePixelRatio, 1.5)); renderer.setSize(innerWidth, innerHeight);
   sunLight.castShadow = !on;
   perf.mirrors.forEach(m => { m.visible = !on; });
+  perf.fakes.forEach(m => { m.visible = on; });
   if (remember) try { localStorage.setItem('lite', on ? '1' : '0'); } catch (e) { /* stockage indisponible */ }
 }
 setLite(perf.lite);

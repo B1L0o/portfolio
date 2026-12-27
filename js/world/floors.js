@@ -1,6 +1,6 @@
 // Puits de lumière du pavillon, étendus au reste du bâtiment (hors magasin de musique et salle spatiale)
 import { THREE, C, FLOOR, CZ, CX0, CX1, CH, RX1, RZ, RH, HX, HALLS, WHALL, EDU } from '../core.js';
-import { scene, perf } from '../scene.js';
+import { scene, perf, fakeMirrorMat } from '../scene.js';
 import { canvasTex } from '../materials.js';
 
 // ---------- Sols miroirs permanents (salon et salle des écoles), comme dans le pavillon ----------
@@ -9,6 +9,8 @@ function mirrorFloor(x0, x1, z0, z1) {
   const m = new THREE.Reflector(new THREE.PlaneGeometry(w, d), { textureWidth: 512, textureHeight: 512, color: 0x8a9aa0, clipBias: 0.003 });
   m.rotation.x = -Math.PI / 2; m.position.set(cx, FLOOR + 0.104, cz); scene.add(m);   // juste au-dessus des dalles, sous le tapis
   perf.mirrors.push(m); m.visible = !perf.lite;
+  const fake = new THREE.Mesh(new THREE.PlaneGeometry(w, d), fakeMirrorMat);
+  fake.rotation.x = -Math.PI / 2; fake.position.set(cx, FLOOR + 0.104, cz); scene.add(fake); perf.fakes.push(fake); fake.visible = perf.lite;
   const gloss = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({
     color: C(0xf2fbff), roughness: 0.15, transparent: true, opacity: 0.5, emissive: C(0xe6f7ff), emissiveIntensity: 0.2, depthWrite: false
   }));

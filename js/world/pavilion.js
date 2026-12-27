@@ -1,6 +1,6 @@
 // Grand pavillon de verre blanc avec puits de lumière
 import { THREE, C, FLOOR, R, ROOF, DOOR, SIDE, CH, addCol } from '../core.js';
-import { scene, perf } from '../scene.js';
+import { scene, perf, fakeMirrorMat } from '../scene.js';
 import { sphereGeo, bowlGeo, whiteGloss, leafMats, rbox } from '../materials.js';
 import { mergeStatic } from '../merge.js';
 
@@ -10,6 +10,7 @@ const pav = new THREE.Group(); scene.add(pav);
 export const mirror = new THREE.Reflector(new THREE.CircleGeometry(R, 64), { textureWidth: 512, textureHeight: 512, color: 0x8a9aa0, clipBias: 0.003 });
 mirror.rotation.x = -Math.PI / 2; mirror.position.y = FLOOR + 0.05; pav.add(mirror);
 perf.mirrors.push(mirror); mirror.visible = !perf.lite;
+{ const fake = new THREE.Mesh(new THREE.CircleGeometry(R, 64), fakeMirrorMat); fake.rotation.x = -Math.PI / 2; fake.position.y = FLOOR + 0.05; fake.receiveShadow = true; pav.add(fake); perf.fakes.push(fake); fake.visible = perf.lite; }
 // Sol blanc sous le miroir : c'est lui qu'on voit en mode allégé (miroir coupé)
 { const base = new THREE.Mesh(new THREE.CircleGeometry(R, 64), new THREE.MeshStandardMaterial({ color: C(0xc9e4f2), roughness: 0.2 })); base.rotation.x = -Math.PI / 2; base.position.y = FLOOR + 0.02; base.receiveShadow = true; pav.add(base); }
 export const floorGloss = new THREE.Mesh(new THREE.CircleGeometry(R, 96), new THREE.MeshStandardMaterial({

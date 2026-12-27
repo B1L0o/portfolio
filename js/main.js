@@ -213,6 +213,7 @@ function frame() {
   if (isFlying()) renderFPV(t); else if (isFlightOn()) renderFlight(); else renderer.render(scene, camera);
   consume();
   // Premier rendu effectué : l'écran de chargement s'efface en fondu
+  window.__booted = true;
   if (bootEl) { const b = bootEl; b.classList.add('done'); setTimeout(() => b.remove(), 600); bootEl = null; }
   requestAnimationFrame(frame);
 }
