@@ -36,11 +36,12 @@ const GAMES = {
 // ---------- Fenêtre « How to play » ----------
 const panel = document.createElement('div');
 panel.className = 'overlay'; panel.id = 'howto'; panel.hidden = true;
-// Même style que les étiquettes 3D du couloir : pastille de verre bleu glacé, liseré cyan, texte marine cerné de blanc
-panel.innerHTML = `<div class="howto" role="dialog" aria-modal="true" aria-labelledby="htTitle">
-  <p class="ht-kicker">How to play</p><h2 id="htTitle"></h2><ol id="htSteps"></ol>
-  <div class="ht-btns"><button type="button" class="ht-pill go" id="htGo">Play ▶</button><button type="button" class="ht-pill" id="htBack">Back</button></div>
-  <label class="ht-skip"><input type="checkbox" id="htSkip"> Don't show this again</label></div>`;
+// Même style que les fiches d'info : bandeau bleu brillant, corps blanc, étapes à puces vertes
+panel.innerHTML = `<div class="panel glass howto" role="dialog" aria-modal="true" aria-labelledby="htTitle">
+  <div class="panel-head"><h2 id="htTitle"></h2><button type="button" class="close" id="htBack" aria-label="Back">×</button></div>
+  <div class="panel-body"><ol id="htSteps"></ol>
+    <div class="ht-foot"><button type="button" class="btn" id="htGo">Play ▶</button>
+    <label class="wel-lite"><input type="checkbox" id="htSkip"> Don't show this again</label></div></div></div>`;
 document.body.append(panel);
 const $ = id => panel.querySelector('#' + id);
 let pending = null, current = null;
@@ -72,8 +73,8 @@ export function howTo(id, play, once = false) {
   if (skipped(id) || (once && seen.has(id))) { play(); return; }
   seen.add(id);
   const g = GAMES[id]; current = id; pending = play;
-  $('htTitle').textContent = g.title;
-  $('htSteps').innerHTML = g.steps.map((s, i) => `<li><span class="ht-n">${i + 1}</span><p>${s}</p></li>`).join('');
+  $('htTitle').textContent = `How to play · ${g.title}`;
+  $('htSteps').innerHTML = g.steps.map((s, i) => `<li><span class="ht-n">${i + 1}</span><span>${s}</span></li>`).join('');
   $('htSkip').checked = false;
   panel.hidden = false; $('htGo').focus();
 }
