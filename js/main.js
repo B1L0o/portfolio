@@ -2,6 +2,7 @@
 import { THREE, FLOOR, H, HX, EDU, EXP, zoneAt, animators } from './core.js';
 import { renderer, scene, camera, sky, followShadow, setNight, isNight, updateNight, perf, setLite } from './scene.js';
 import { CV } from './data/cv.js';
+import { updatePerf, pruneShadows } from './perf.js';
 import { bubbleMat } from './materials.js';
 import { updateParticles, setPointScale } from './particles.js';
 import { updateBubbles, spawnBubble } from './bubbles.js';
@@ -203,6 +204,7 @@ function frame() {
   else if (isFlying()) setHum(0.05 + Math.min(droneSpeed / 20, 1) * 0.03, 20 + droneSpeed * 1.5);
   else setHum(riding ? 0.03 + Math.min(Math.abs(B.speed) / 34, 1) * 0.035 : 0, Math.abs(B.speed));
 
+  updatePerf(dt, P.pos);
   if (isFlying()) renderFPV(t); else if (isFlightOn()) renderFlight(); else renderer.render(scene, camera);
   consume();
   // Premier rendu effectué : l'écran de chargement s'efface en fondu
@@ -210,6 +212,8 @@ function frame() {
   requestAnimationFrame(frame);
 }
 let bootEl = document.getElementById('boot');
+// Petites ombres retirées (encore une fois après le chargement des modèles)
+pruneShadows(); setTimeout(pruneShadows, 5000);
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();

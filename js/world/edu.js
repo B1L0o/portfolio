@@ -1,5 +1,5 @@
 // Salle des écoles au bout du couloir nord : logos EPITA, Boston University et Hawaii Pacific University, avion du tour du monde, bibliothèque
-import { THREE, C, FLOOR, CH, RZ, HX, HW, EDU, addSeg, addCol, animators } from '../core.js';
+import { THREE, C, FLOOR, CH, RZ, HX, HW, EDU, addSeg, addCol, animators, regCull } from '../core.js';
 import { scene } from '../scene.js';
 import { sphereGeo, bowlGeo, whiteGloss, leafMats, flowerCols, canvasTex, rbox } from '../materials.js';
 import { box } from './common.js';
@@ -14,6 +14,7 @@ import { enterFlight } from '../flight.js';
 const { x0, x1, z0, z1, h: EH } = EDU;
 const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
 const room = new THREE.Group(); scene.add(room);
+const EBOX = { box: { ...EDU, m: 8 } }; regCull(room, EBOX);
 const S = { parent: room }, SC = { parent: room, cast: true };
 
 const wallIn = new THREE.MeshPhysicalMaterial({ color: C(0xf2fbff), roughness: 0.15, clearcoat: 1, emissive: C(0xe8f6ff), emissiveIntensity: 0.15 });
@@ -63,7 +64,7 @@ const beamMat = new THREE.MeshBasicMaterial({ color: C(0xbff4ff), transparent: t
   const PX = x1 - 2.4, PZ = cz + 1;
   const base = new THREE.Mesh(rbox(2.6, 0.5, 3.4, 0.15), whiteGloss); base.position.set(PX, FLOOR + 0.25, PZ); base.castShadow = true; room.add(base);
   box(2.4, 0.04, 0.04, lime, PX, FLOOR + 0.52, PZ - 1.68, S);
-  const plane = makePlane(); plane.position.set(PX, FLOOR + 1.95, PZ); plane.rotation.set(0.08, Math.PI, 0); plane.scale.setScalar(0.85); scene.add(plane);
+  const plane = makePlane(); plane.position.set(PX, FLOOR + 1.95, PZ); plane.rotation.set(0.08, Math.PI, 0); plane.scale.setScalar(0.85); scene.add(plane); regCull(plane, EBOX);
   animators.push((t, dt) => {
     plane.position.y = FLOOR + 1.95 + Math.sin(t * 1.2) * 0.06; plane.rotation.z = Math.sin(t * 0.9) * 0.05;
     plane.userData.prop.rotation.z += dt * 6;
@@ -105,7 +106,7 @@ const GX = HX - 5.5, GZ = z0 + 3.4;   // sur le côté, pour ne pas masquer le l
 const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 0.9, 24), whiteGloss); stand.position.set(GX, FLOOR + 0.45, GZ); room.add(stand);
 mergeStatic(room);
 
-const cap = new THREE.Group(); cap.position.set(GX, FLOOR + 1.6, GZ); scene.add(cap);
+const cap = new THREE.Group(); cap.position.set(GX, FLOOR + 1.6, GZ); scene.add(cap); regCull(cap, EBOX);
 {
   const board = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.06, 1.0), navy); cap.add(board);
   const skull = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.36, 0.3, 24), navy); skull.position.y = -0.17; cap.add(skull);

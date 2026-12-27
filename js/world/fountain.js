@@ -1,12 +1,12 @@
 // Grande fontaine à l'extérieur : bassin de 15 m, trois vasques étagées, jet central et huit jets en arc depuis le bord
-import { THREE, C, FLOOR, FOUNTAIN, addCol, animators } from '../core.js';
+import { THREE, C, FLOOR, FOUNTAIN, addCol, animators, regCull } from '../core.js';
 import { scene } from '../scene.js';
 import { bowlGeo, whiteGloss, waterMat } from '../materials.js';
 import { droplet } from '../splash.js';
 import { mergeStatic } from '../merge.js';
 
 const { x: FX, z: FZ } = FOUNTAIN, RB = 7.5, WY = FLOOR + 0.45;
-const f = new THREE.Group(); scene.add(f);
+const f = new THREE.Group(); scene.add(f); regCull(f, { area: { x: FOUNTAIN.x, z: FOUNTAIN.z, r: 10 } });
 const add = (geo, m, x, y, z, s = [1, 1, 1], rx = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(...s); o.rotation.x = rx; o.castShadow = true; f.add(o); return o; };
 
 // Bassin : margelle épaisse, fond turquoise, eau
@@ -28,6 +28,7 @@ addCol(FX, FZ, RB + 0.6, FLOOR + 1.0);
 
 // Jets : gerbe au sommet, rideaux qui débordent des vasques, arcs depuis le bord vers le centre
 animators.push(() => {
+  if (!f.visible) return;   // pas de jets quand la fontaine n'est pas affichée
   for (let k = 0; k < 3; k++) {
     const a = Math.random() * Math.PI * 2, s = 0.4 + Math.random() * 0.7;
     droplet(FX, FLOOR + 5.6, FZ, Math.cos(a) * s * 1.2, 6 + Math.random() * 2.5, Math.sin(a) * s * 1.2, 0.07, 2.4, WY, Math.random() < 0.3);

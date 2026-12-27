@@ -64,7 +64,7 @@ scene.environment = new THREE.PMREMGenerator(renderer).fromScene(envScene, 0.02)
 const hemi = new THREE.HemisphereLight(C(0xd8f2ff), C(0x7ee06a), 0.7);
 scene.add(hemi);
 export const sunLight = new THREE.DirectionalLight(C(0xfffaf0), 1.15);
-const SH = 30, SHADOW_RES = 2048;
+const SH = 30, SHADOW_RES = 1024;   // ombres plus légères (assez fines pour Lumo et les grands objets)
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(SHADOW_RES, SHADOW_RES);
 Object.assign(sunLight.shadow.camera, { left: -SH, right: SH, top: SH, bottom: -SH, near: 1, far: 180 });

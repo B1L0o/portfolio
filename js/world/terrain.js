@@ -1,5 +1,5 @@
 // Collines, lac, nuages, bulles d'ambiance et plateformes de verre
-import { THREE, C, rnd, H, LAKE, animators } from '../core.js';
+import { THREE, C, rnd, H, LAKE, animators, regCull } from '../core.js';
 import { scene } from '../scene.js';
 import { lowSphere, whiteGloss, leafMats, waterMat } from '../materials.js';
 import { mergeStatic } from '../merge.js';
@@ -25,7 +25,7 @@ scene.add(ground);
 // Lac
 export const water = new THREE.Mesh(new THREE.CircleGeometry(LAKE.r + 4, 64), waterMat);
 water.rotation.x = -Math.PI / 2; water.position.set(LAKE.x, 0, LAKE.z);
-scene.add(water);
+scene.add(water); regCull(water, { area: { x: LAKE.x, z: LAKE.z, r: LAKE.r + 4 } });
 animators.push(t => { water.position.y = Math.sin(t * 0.8) * 0.05; });
 
 

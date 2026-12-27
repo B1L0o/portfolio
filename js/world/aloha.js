@@ -1,5 +1,5 @@
 // Aloha Tower (clin d'œil à Hawaii Pacific University), sur la rive en face de la plage
-import { THREE, C, H, LAKE, addCol, animators } from '../core.js';
+import { THREE, C, H, LAKE, addCol, animators, regCull } from '../core.js';
 import { scene } from '../scene.js';
 import { whiteGloss, canvasTex } from '../materials.js';
 import { BA, bp, palm } from './beach.js';
@@ -20,6 +20,7 @@ const glass = new THREE.MeshPhysicalMaterial({ color: C(0x1d4f8a), roughness: 0.
 const copper = new THREE.MeshPhysicalMaterial({ color: C(0x2fbf9f), roughness: 0.15, clearcoat: 1 });
 
 const T = new THREE.Group(); T.position.set(tx, ty - 0.1, tz); T.rotation.y = face; scene.add(T);
+regCull(T, { area: { x: tx, z: tz, r: 60 } });   // repère visible de loin
 const P = { parent: T }, PC = { parent: T, cast: true };
 
 // Socle avec entrée en arc

@@ -1,5 +1,5 @@
 // Plage du lagon : palmiers, parasols, ballon
-import { THREE, C, H, LAKE, LIMIT, rnd, colliders, animators } from '../core.js';
+import { THREE, C, H, LAKE, LIMIT, rnd, colliders, animators, regCull } from '../core.js';
 import { scene } from '../scene.js';
 import { sphereGeo, whiteGloss, leafMats, flowerCols, rbox, starShape, stripeTex } from '../materials.js';
 import { puff, PAL } from '../particles.js';
@@ -12,7 +12,7 @@ export const bp = (a, rr) => [LAKE.x + Math.cos(a) * rr, LAKE.z + Math.sin(a) * 
 export let RS = LAKE.r * 0.8;                      // rayon du rivage
 for (let r = LAKE.r; r > 5; r -= 0.05) { const [x, z] = bp(BA, r); if (H(x, z) < 0) { RS = r; break; } }
 
-const shore = new THREE.Group(); scene.add(shore);
+const shore = new THREE.Group(); scene.add(shore); regCull(shore, { area: { x: LAKE.x, z: LAKE.z, r: LAKE.r + 20 } });
 
 // Écume
 const foamMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 });

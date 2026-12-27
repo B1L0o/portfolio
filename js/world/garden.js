@@ -1,11 +1,11 @@
 // Jardin : chemin, haies, massifs, bancs, papillons (le parcours de plateformes est dans parkour.js)
-import { THREE, C, FLOOR, G, R, rnd, wrap, addCol, animators } from '../core.js';
+import { THREE, C, FLOOR, G, R, rnd, wrap, addCol, animators, regCull } from '../core.js';
 import { scene } from '../scene.js';
 import { tinySphere, bowlGeo, whiteGloss, glassMat, leafMats, flowerCols, waterMat, rbox } from '../materials.js';
 import { droplet } from '../splash.js';
 import { mergeStatic } from '../merge.js';
 
-const garden = new THREE.Group(); scene.add(garden);
+const garden = new THREE.Group(); scene.add(garden); regCull(garden, { area: { x: G.x, z: G.z, r: 20 } });
 
 // Pas japonais depuis le pavillon
 const stoneGeo = new THREE.CylinderGeometry(0.8, 0.85, 0.12, 28);
@@ -68,7 +68,7 @@ for (let k = 0; k < 9; k++) {
   const pl = new THREE.Group(), pr = new THREE.Group(); pl.add(wl); pr.add(wr); b.add(pl, pr);
   pl.rotation.x = pr.rotation.x = -Math.PI / 2;
   b.userData = { pl, pr, r: 4 + rnd() * 9, sp: 0.3 + rnd() * 0.4, ph: rnd() * 6, h: 1.4 + rnd() * 2 };
-  butterflies.push(b); scene.add(b);
+  butterflies.push(b); scene.add(b); regCull(b, { area: { x: G.x, z: G.z, r: 15 } });
 }
 animators.push(t => {
   for (const b of butterflies) {

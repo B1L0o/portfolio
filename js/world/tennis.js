@@ -1,6 +1,6 @@
 // Salle du mur de tennis (derrière le magasin de musique) et son mini-jeu :
 // on frappe la balle contre le mur en visant une cible qui rétrécit et se déplace à chaque coup réussi.
-import { THREE, C, FLOOR, TENNIS, SHOP, clamp, damp, addSeg, addCol, animators } from '../core.js';
+import { THREE, C, FLOOR, TENNIS, SHOP, clamp, damp, addSeg, addCol, animators, regCull } from '../core.js';
 import { scene, camera, renderer } from '../scene.js';
 import { whiteGloss, canvasTex, rbox } from '../materials.js';
 import { box } from './common.js';
@@ -14,6 +14,7 @@ import { bubbleBurst } from '../bubbles.js';
 
 const { x0, x1, z0, z1, h: TH, door } = TENNIS, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, T = 0.3;
 const room = new THREE.Group(); scene.add(room);
+regCull(room, { box: { x0, x1, z0, z1: SHOP.z1, m: 4 } });   // visible depuis le magasin (porte du fond)
 const S = { parent: room }, SC = { parent: room, cast: true };
 const wallIn = new THREE.MeshPhysicalMaterial({ color: C(0xeef9ff), roughness: 0.15, clearcoat: 1, emissive: C(0xe2f4ff), emissiveIntensity: 0.18 });
 const lightMat = new THREE.MeshBasicMaterial({ color: C(0xf2fdff) });

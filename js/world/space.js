@@ -1,5 +1,5 @@
 // Salle des expériences en station spatiale : ciel étoilé, planètes, fusée, un logo et un écran par poste
-import { THREE, C, FLOOR, CH, HW, EXP, addSeg, addCol, animators } from '../core.js';
+import { THREE, C, FLOOR, CH, HW, EXP, addSeg, addCol, animators, regCull } from '../core.js';
 import { scene } from '../scene.js';
 import { sphereGeo, whiteGloss, canvasTex, rbox } from '../materials.js';
 import { box } from './common.js';
@@ -13,6 +13,7 @@ import { CV } from '../data/cv.js';
 const { x0, x1, z0, z1, h: EH } = EXP;
 const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
 const room = new THREE.Group(); scene.add(room);
+const XBOX = { box: { ...EXP, m: 8 } }; regCull(room, XBOX);
 const S = { parent: room }, SC = { parent: room, cast: true };
 const neon = new THREE.MeshBasicMaterial({ color: C(0x5cf0ff) });
 const chrome = new THREE.MeshPhysicalMaterial({ color: C(0xe4eef6), metalness: 0.8, roughness: 0.12, clearcoat: 1 });
@@ -101,7 +102,7 @@ const RX = x1 - 3, RZ_ = z1 - 3;
   addCol(RX, RZ_, 1.6, FLOOR + 4.6);
 }
 const flame = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.9, 20, 1, true), new THREE.MeshBasicMaterial({ color: C(0xffb02e), transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false }));
-flame.rotation.x = Math.PI; flame.position.set(RX, FLOOR + 0.35, RZ_); flame.renderOrder = 3; scene.add(flame);
+flame.rotation.x = Math.PI; flame.position.set(RX, FLOOR + 0.35, RZ_); flame.renderOrder = 3; scene.add(flame); regCull(flame, XBOX);
 
 mergeStatic(room);
 
@@ -112,16 +113,16 @@ const planetMat = (a, b) => new THREE.MeshPhysicalMaterial({ map: canvasTex(256,
   for (let y = 10; y < 128; y += 14) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, y, 256, 4); }
 }), roughness: 0.2, clearcoat: 1, emissive: C(0x222244), emissiveIntensity: 0.4 });
 // Planète à anneaux dans le coin symétrique de la fusée (même distance aux murs, côté sud)
-const saturn = new THREE.Group(); saturn.position.set(RX, FLOOR + 3.8, z0 + (z1 - RZ_)); scene.add(saturn);
+const saturn = new THREE.Group(); saturn.position.set(RX, FLOOR + 3.8, z0 + (z1 - RZ_)); scene.add(saturn); regCull(saturn, XBOX);
 {
   const p = new THREE.Mesh(sphereGeo, planetMat('#ff9a3c', '#ffd27a')); p.scale.setScalar(1.0); saturn.add(p);
   const ring = new THREE.Mesh(new THREE.RingGeometry(1.35, 2.0, 64), new THREE.MeshBasicMaterial({ color: C(0xffe2a8), transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }));
   ring.rotation.x = -Math.PI / 2 + 0.35; saturn.add(ring);
 }
 const small = [['#3ee81a', '#0a9a2c', 0.45, -4, 4.4, -5], ['#ff3fa8', '#a64dff', 0.35, 4, 4.6, 5.5], ['#19b6ff', '#0050c0', 0.3, -2, 5.0, 6]].map(([a, b, r, dx, y, dz]) => {
-  const m = new THREE.Mesh(sphereGeo, planetMat(a, b)); m.scale.setScalar(r); m.position.set(cx + dx, FLOOR + y, cz + dz); scene.add(m); return { m, y };
+  const m = new THREE.Mesh(sphereGeo, planetMat(a, b)); m.scale.setScalar(r); m.position.set(cx + dx, FLOOR + y, cz + dz); scene.add(m); regCull(m, XBOX); return { m, y };
 });
-const sat = new THREE.Group(); scene.add(sat);
+const sat = new THREE.Group(); scene.add(sat); regCull(sat, XBOX);
 {
   const core = new THREE.Mesh(rbox(0.3, 0.3, 0.4, 0.05), chrome); sat.add(core);
   [-1, 1].forEach(s => { const pnl = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.02, 0.3), new THREE.MeshPhysicalMaterial({ color: C(0x1a4fd0), roughness: 0.1, clearcoat: 1, metalness: 0.3 })); pnl.position.x = s * 0.55; sat.add(pnl); });

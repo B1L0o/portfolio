@@ -27,11 +27,14 @@ export function mergeStatic(root) {
     done.push(o);
   });
   done.forEach(o => o.parent.remove(o));
+  // Les maillages fusionnés (déjà en coordonnées monde) vont dans un groupe à part, retenu par la racine pour le masquage
+  const holder = root.userData.merged || new THREE.Group();
+  if (!root.userData.merged) { scene.add(holder); root.userData.merged = holder; }
   for (const b of buckets.values()) {
     const m = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(b.geos), b.mat);
     m.castShadow = b.cast; m.receiveShadow = b.recv;
     m.matrixAutoUpdate = false; m.updateMatrix();
-    scene.add(m);
+    holder.add(m);
     b.geos.forEach(g => g.dispose());
   }
 }

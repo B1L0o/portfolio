@@ -1,13 +1,13 @@
 // Parcours de plateformes dans le jardin : porte « START » qui lance le chrono, 75 plateformes de plus en plus dures
 // qui tournent autour du jardin en montant, arche « FINISH » au sommet. Meilleur temps gardé dans le navigateur.
-import { THREE, C, FLOOR, G, platforms, animators } from '../core.js';
+import { THREE, C, FLOOR, G, platforms, animators, regCull } from '../core.js';
 import { scene } from '../scene.js';
 import { makeLabel, faceCamera } from '../interact.js';
 import { P } from '../player.js';
 import { bloop, tone } from '../audio.js';
 import { bubbleBurst } from '../bubbles.js';
 
-const course = new THREE.Group(); scene.add(course);
+const course = new THREE.Group(); scene.add(course); regCull(course, { area: { x: G.x, z: G.z, r: 35 } });
 const glass = [0x9be8ff, 0xb8ff9a, 0xffb8f0, 0xfff1a0].map(c => new THREE.MeshPhysicalMaterial({ color: C(c), transparent: true, opacity: 0.7, roughness: 0.04, clearcoat: 1, envMapIntensity: 1.8 }));
 const rims = [0x00a8ff, 0x3ee81a, 0xff3fa8, 0xffc21a].map(c => new THREE.MeshPhysicalMaterial({ color: C(c), roughness: 0.08, clearcoat: 1, emissive: C(c), emissiveIntensity: 0.25 }));
 

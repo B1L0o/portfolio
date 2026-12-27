@@ -61,6 +61,11 @@ export function H(x, z) {
 // Registres remplis par les modules du monde
 export const colliders = [], segs = [], rects = [], platforms = [], animators = [];
 export const addCol = (x, z, r, top = FLOOR + 1.8) => colliders.push({ x, z, r, top });
+// Masquage progressif (voir perf.js) :
+//  - box : salle dessinée quand on est dehors (on voit sa coque) ou à moins de box.m mètres de sa boîte ;
+//  - area { x, z, r } : décor extérieur dessiné seulement dehors, et à portée (r + distance d'affichage).
+export const cullList = [];
+export const regCull = (obj, opt = {}) => cullList.push({ obj, ...opt });
 export const addSeg = (ax, az, bx, bz, top = FLOOR + 6) => segs.push({ ax, az, bx, bz, top });
 
 // side : couloir filmé de profil (caméra fixe, quasi 2D) ; v = direction de visée, half = demi-largeur
