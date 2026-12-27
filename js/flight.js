@@ -482,6 +482,7 @@ const CAM_H = 3.2;   // par défaut : caméra à la verticale de l'avion, le nez
 const SPD = 10 / R;   // vitesses angulaires : même vitesse au sol qu'avant, donc des trajets bien plus longs
 const F = { alt: ALT, altT: ALT, cyaw: 0, ctilt: 0, cdist: CAM_H, on: false, p: new THREE.Vector3(), h: new THREE.Vector3(), speed: 0.04 * SPD, cruise: 0.04 * SPD, showNames: true, bank: 0, back: null, near: null };
 export const isFlightOn = () => F.on;
+export const isFlightReady = () => !!heights;   // Terre prête : le compte à rebours peut commencer
 const tmp = new THREE.Vector3(), right = new THREE.Vector3(), m4 = new THREE.Matrix4(), camAim = new THREE.Vector3();
 
 export function enterFlight(back) {

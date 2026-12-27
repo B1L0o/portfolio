@@ -11,6 +11,7 @@ import { P, spinG } from '../player.js';
 import { rig, snapCamera } from '../camera.js';
 import { bloop, tone } from '../audio.js';
 import { bubbleBurst } from '../bubbles.js';
+import { howTo } from '../intro.js';
 
 const { x0, x1, z0, z1, h: TH, door } = TENNIS, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, T = 0.3;
 const room = new THREE.Group(); scene.add(room);
@@ -164,7 +165,7 @@ export function exitTennis() {
   P.pos.set(SPOT.x, FLOOR, SPOT.z + 1.2); P.face = 0; rig.yaw = Math.PI; rig.pitch = 0.24; snapCamera(P.pos);
   bloop(700, 200, 0.06, 0.3);
 }
-addPOI({ x: SPOT.x, y: FLOOR, z: SPOT.z, r: 2.4, label: 'Tennis · hit the wall', labelPos: [SPOT.x + 0.9, FLOOR + 2.3, SPOT.z + 0.5], size: 1.8, facing: 0, open: () => { enterTennis(); return null; } });
+addPOI({ x: SPOT.x, y: FLOOR, z: SPOT.z, r: 2.4, label: 'Tennis · hit the wall', labelPos: [SPOT.x + 0.9, FLOOR + 2.3, SPOT.z + 0.5], size: 1.8, facing: 0, open: () => { howTo('tennis', enterTennis); return null; } });
 
 // Visée à la souris : rayon caméra → plan du mur ; un clic frappe
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), wallPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -WZ), hitP = new THREE.Vector3();

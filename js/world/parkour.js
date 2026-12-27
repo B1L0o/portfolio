@@ -6,6 +6,8 @@ import { makeLabel, faceCamera } from '../interact.js';
 import { P } from '../player.js';
 import { bloop, tone } from '../audio.js';
 import { bubbleBurst } from '../bubbles.js';
+import { rig, snapCamera } from '../camera.js';
+import { howTo, countdown, isCounting } from '../intro.js';
 
 const course = new THREE.Group(); scene.add(course); regCull(course, { area: { x: G.x, z: G.z, r: 35 } });
 const glass = [0x9be8ff, 0xb8ff9a, 0xffb8f0, 0xfff1a0].map(c => new THREE.MeshPhysicalMaterial({ color: C(c), transparent: true, opacity: 0.7, roughness: 0.04, clearcoat: 1, envMapIntensity: 1.8 }));
@@ -61,15 +63,29 @@ try { best = parseFloat(localStorage.getItem('parkourBest')) || null; } catch (e
 const run = { on: false, t: 0, climbed: false, msgT: 0, prevZ: P.pos.z, prevX: P.pos.x };
 const show = (html, secs = 0) => { hud.innerHTML = html; hud.hidden = false; run.msgT = secs; };
 const bestTxt = () => best ? ` · Best ${fmt(best)}` : '';
+function go() {
+  Object.assign(run, { on: true, t: 0, climbed: false }); pop.gone = true; pop.v = -6;
+  tone([523, 784], 'triangle', 0.08, 0.3, 0.08); bubbleBurst(START.x, FLOOR + 2.3, START.z, 30, 4, 2.5, 0.18, 1.2);
+}
+// Départ arrêté juste après la ligne ; le chrono part au « GO! »
+function startParkour() {
+  run.on = false; P.pos.set(START.x, FLOOR, START.z + 0.6); P.face = 0; P.vx = P.vz = P.vy = 0;
+  rig.yaw = Math.PI; rig.pitch = 0.24; snapCamera(P.pos); run.prevZ = P.pos.z;
+  show('Get ready…'); pop.gone = true;
+  countdown({ live: () => Math.hypot(P.pos.x - START.x, P.pos.z - START.z) < 3, go });
+}
+let introDone = false;
+export function parkourIntro() { introDone = true; howTo('parkour', startParkour); }
 animators.push((t, dt) => {
   const p = P.pos;
   // Traverser la porte (dans un sens ou dans l'autre) lance ou relance le chrono
   const crossed = (run.prevZ - START.z) * (p.z - START.z) <= 0 && run.prevZ !== p.z && Math.abs(p.x - START.x) < START.w / 2 && p.y < FLOOR + 3;
   run.prevZ = p.z; run.prevX = p.x;
-  if (crossed && p.z > START.z) {
-    Object.assign(run, { on: true, t: 0, climbed: false }); pop.gone = true; pop.v = -6;
-    tone([523, 784], 'triangle', 0.08, 0.3, 0.08); bubbleBurst(START.x, FLOOR + 2.3, START.z, 30, 4, 2.5, 0.18, 1.2);
-  }
+  if (crossed && p.z > START.z) go();
+  // En arrivant devant la ligne la première fois : fenêtre « How to play » puis compte à rebours
+  const near = p.z < START.z && Math.hypot(p.x - START.x, p.z - START.z) < 4.5;
+  if (near && !run.near && !run.on && !introDone && !isCounting()) parkourIntro();
+  run.near = near;
   if (run.on) {
     run.t += dt;
     if (p.y > FLOOR + 0.7) run.climbed = true;

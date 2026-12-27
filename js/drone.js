@@ -4,6 +4,7 @@ import { scene, camera, renderer } from './scene.js';
 import { whiteGloss, rbox } from './materials.js';
 import { keys, input } from './input.js';
 import { tone, bloop } from './audio.js';
+import { howTo, countdown } from './intro.js';
 import { bubbleBurst } from './bubbles.js';
 import { setPointScale } from './particles.js';
 import { addPOI } from './interact.js';
@@ -31,7 +32,7 @@ export const DRONE_SPOT = { x: DX, z: DZ };
 const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.85, 24), whiteGloss); stand.position.set(DX, FLOOR + 0.52, DZ); scene.add(stand);
 const parked = makeQuad(); parked.scale.setScalar(1.3); parked.position.set(DX, FLOOR + 1.05, DZ); scene.add(parked);
 addCol(DX, DZ, 0.5, FLOOR + 1.3);
-addPOI({ x: DX, y: FLOOR, z: DZ + 1.3, r: 1.4, label: 'FPV drone · fly', labelPos: [DX, FLOOR + 2.1, DZ + 0.2], facing: 0, size: 1.7, open: () => { enterDrone(); return null; } });
+addPOI({ x: DX, y: FLOOR, z: DZ + 1.3, r: 1.4, label: 'FPV drone · fly', labelPos: [DX, FLOOR + 2.1, DZ + 0.2], facing: 0, size: 1.7, open: () => { howTo('drone', () => { enterDrone(); countdown({ live: isFlying }); }); return null; } });
 
 // ---------- Parcours d'anneaux ----------
 const gh = (x, z, h) => [x, Math.max(H(x, z), 0) + h, z];

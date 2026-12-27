@@ -4,6 +4,7 @@ import { THREE, FLOOR, clamp } from './core.js';
 import { camera } from './scene.js';
 import { setPointScale } from './particles.js';
 import { audioOut, duck, bloop } from './audio.js';
+import { howTo, countdown, isCounting } from './intro.js';
 import { input } from './input.js';
 import { P, spinG } from './player.js';
 import { rig, snapCamera } from './camera.js';
@@ -297,8 +298,8 @@ export function exitRiff() {
   cv.hidden = true; $('riffUI').hidden = true; document.body.classList.remove('riff');
   duck(false); bloop(700, 200, 0.06, 0.3);
 }
-addPOI({ x: STAGE.x + F[0] * 2.8, y: FLOOR, z: STAGE.z + F[1] * 2.8, r: 2.2, label: 'Guitar · play the riff', labelPos: [STAGE.x + F[0] * 1.7, FLOOR + 2.8, STAGE.z + F[1] * 1.7], facing: STAGE.face, size: 1.9, open: () => { enterRiff(); return null; } });
-addPOI({ x: PIANO.x - Math.sin(PIANO.face) * 0.9, y: FLOOR, z: PIANO.z - Math.cos(PIANO.face) * 0.9, r: 2.2, label: 'Piano · play', labelPos: [PIANO.x + Math.sin(PIANO.face) * 0.5, FLOOR + 2.4, PIANO.z + Math.cos(PIANO.face) * 0.5], size: 1.6, open: () => { enterRiff('piano'); return null; } });
+addPOI({ x: STAGE.x + F[0] * 2.8, y: FLOOR, z: STAGE.z + F[1] * 2.8, r: 2.2, label: 'Guitar · play the riff', labelPos: [STAGE.x + F[0] * 1.7, FLOOR + 2.8, STAGE.z + F[1] * 1.7], facing: STAGE.face, size: 1.9, open: () => { howTo('guitar', () => { enterRiff(); countdown({ live: isRiffing }); }); return null; } });
+addPOI({ x: PIANO.x - Math.sin(PIANO.face) * 0.9, y: FLOOR, z: PIANO.z - Math.cos(PIANO.face) * 0.9, r: 2.2, label: 'Piano · play', labelPos: [PIANO.x + Math.sin(PIANO.face) * 0.5, FLOOR + 2.4, PIANO.z + Math.cos(PIANO.face) * 0.5], size: 1.6, open: () => { howTo('piano', () => { enterRiff('piano'); countdown({ live: isRiffing }); }); return null; } });
 $('riffRestart').addEventListener('click', () => { if (S.on) begin(); });
 $('riffLeave').addEventListener('click', () => { if (S.on) exitRiff(); });
 
@@ -332,7 +333,7 @@ addEventListener('keydown', e => {
   const l = KEYS[e.code];
   if (l == null) return;
   e.preventDefault();
-  if (!e.repeat) hit(l);
+  if (!e.repeat && !isCounting()) hit(l);
 });
 addEventListener('keyup', e => { const l = KEYS[e.code]; if (l != null) pressed[l] = false; });
 const touchLane = new Map();
@@ -347,6 +348,7 @@ cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', 
 const camPos = new THREE.Vector3(), camAim = new THREE.Vector3();
 export function riffPose() { return S.on ? { bob: S.bob || 0, strum: S.strum } : null; }
 export function updateRiff(dt, t) {
+  if (isCounting()) S.start = clockNow() + 0.5;   // le morceau attend la fin du compte à rebours
   const ts = songTime();
   while (S.ei < EVENTS.length && EVENTS[S.ei][0] < ts + 0.2) { const ev = EVENTS[S.ei++]; if (au) play(ev, au.ac.currentTime + Math.max(ev[0] - ts, 0)); }
   // Bulles ratées

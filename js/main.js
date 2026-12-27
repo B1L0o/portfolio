@@ -11,7 +11,8 @@ import { input, readMove, consume, bindCanvas } from './input.js';
 import './world/terrain.js';
 import './world/pavilion.js';
 import './world/garden.js';
-import { START } from './world/parkour.js';
+import { START, parkourIntro } from './world/parkour.js';
+import { howTo, isHowToOpen, isCounting, tickIntro } from './intro.js';
 import { isTennis, enterTennis, exitTennis, updateTennis, TENNIS_SPOT } from './world/tennis.js';
 import './world/fountain.js';
 import './world/interior.js';
@@ -97,6 +98,7 @@ function teleport(name) {
 }
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
   if (b.dataset.go === 'resume') openResume(); else teleport(b.dataset.go);
+  if (b.dataset.go === 'parkour') parkourIntro();
 }));
 
 // ---------- Écrans de début et de fin ----------
@@ -132,7 +134,10 @@ function frame() {
   if (plane && input.escape) { exitFlight(); input.escape = false; }
   if (input.escape && !welcome.hidden) { startExplore(); input.escape = false; }
   if (input.escape) { closeCard(); closeResume(); }
-  const paused = isCardOpen() || !resume.hidden || !welcome.hidden;
+  const paused = isCardOpen() || !resume.hidden || !welcome.hidden || isHowToOpen();
+  // Pendant le compte à rebours, tout est figé (le tennis gère le sien)
+  const counting = isCounting(), gdt = counting ? 0 : dt;
+  tickIntro(dt);
   if (welcome.hidden && !fps.done && !document.hidden) {
     fps.t += dt; fps.n++;
     if (fps.t > 5) {
@@ -140,21 +145,21 @@ function frame() {
       if (!perf.lite && fps.n / fps.t < 28) { setLite(true); $('welLite').checked = true; toast('Lite mode on for smoother performance'); }
     }
   }
-  const mv = paused || controlsPaused() ? { ix: 0, iy: 0, sprint: false } : readMove();
-  if (paused) { input.jump = false; input.roll = 0; input.mount = false; }
+  const mv = paused || counting || controlsPaused() ? { ix: 0, iy: 0, sprint: false } : readMove();
+  if (paused || counting) { input.jump = false; input.roll = 0; input.mount = false; }
 
   let st = { moving: false, fast: false, speed: 0 };
   const nearBoard = !isRiding() && P.pos.distanceTo(B.pos) < 3.4;
   const poi = playing && !paused && !flying && !riffing && !tennis && !plane && !isRiding() ? nearestPOI(P.pos) : null;
   let droneSpeed = 0;
 
-  if (flying && isFlying()) droneSpeed = updateDrone(dt, t, mv);
+  if (flying && isFlying()) droneSpeed = updateDrone(gdt, t, mv);
   else if (riffing && isRiffing()) updateRiff(dt, t);
   else if (tennis && isTennis()) st = updateTennis(dt, t, mv);
-  else if (plane && isFlightOn()) droneSpeed = updateFlight(dt, t, mv) * 60;
+  else if (plane && isFlightOn()) droneSpeed = updateFlight(gdt, t, mv) * 60;
   else if (playing) {
     if (poi && input.interact) { const c = poi.open(); if (c) openCard(c); input.mount = false; }
-    if (input.mount) { if (isRiding()) dismountBoard(); else if (nearBoard) mountBoard(); }
+    if (input.mount) { if (isRiding()) dismountBoard(); else if (nearBoard) howTo('board', mountBoard, true); }
     if (isRiding()) {
       st = updateBoard(dt, t, mv);
       P.pos.copy(B.pos); P.pos.y -= 0.9;

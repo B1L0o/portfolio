@@ -9,7 +9,8 @@ import { addPOI } from '../interact.js';
 import { cards } from '../cards.js';
 import { CV } from '../data/cv.js';
 import { makePlane } from '../plane.js';
-import { enterFlight } from '../flight.js';
+import { enterFlight, isFlightOn, isFlightReady } from '../flight.js';
+import { howTo, countdown } from '../intro.js';
 
 const { x0, x1, z0, z1, h: EH } = EDU;
 const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
@@ -71,7 +72,7 @@ const beamMat = new THREE.MeshBasicMaterial({ color: C(0xbff4ff), transparent: t
   });
   addCol(PX, PZ, 1.9, FLOOR + 2.8);
   const back = { x: PX - 3.4, y: FLOOR, z: PZ, face: Math.PI / 2 };
-  addPOI({ x: PX - 1.2, y: FLOOR, z: PZ - 2.0, r: 3.6, label: 'Plane - Fly around the world', labelPos: [PX - 0.4, FLOOR + 3.3, PZ], size: 2.1, open: () => { enterFlight(back); return null; } });
+  addPOI({ x: PX - 1.2, y: FLOOR, z: PZ - 2.0, r: 3.6, label: 'Plane - Fly around the world', labelPos: [PX - 0.4, FLOOR + 3.3, PZ], size: 2.1, open: () => { howTo('plane', () => { enterFlight(back); countdown({ ready: isFlightReady, live: isFlightOn }); }); return null; } });
 }
 
 // ---------- Bibliothèque (mur de droite) ----------
