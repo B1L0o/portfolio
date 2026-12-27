@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Robin Paulik · 3D portfolio</title>
+<meta name="description" content="Robin Paulik, quantum computing & AI engineering student. Interactive 3D portfolio: projects, experience, education, and a few mini-games.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Istok+Web:wght@400;700&family=VT323&display=swap">
+<link rel="stylesheet" href="css/style.css">
+
+<div id="boot" class="aero-load"><div class="orb"></div><p>Loading Robin's world…</p><div class="bar"><i class="indet"></i></div></div>
+<nav id="nav" class="glass" aria-label="Jump to a section">
+  <button type="button" data-go="about">About</button>
+  <button type="button" data-go="projects">Projects</button>
+  <button type="button" data-go="experience">Experience</button>
+  <button type="button" data-go="education">Education</button>
+  <button type="button" data-go="plane">Plane</button>
+  <button type="button" data-go="hawaii">Hawaii</button>
+  <button type="button" data-go="drone">Drone</button>
+  <button type="button" data-go="guitar">Guitar</button>
+  <button type="button" data-go="parkour">Parkour</button>
+  <button type="button" data-go="tennis">Tennis</button>
+  <button type="button" data-go="resume" class="accent">Résumé</button>
+</nav>
+<button id="sound" class="glass" type="button" aria-label="Mute sound">♪</button>
+<button id="night" class="glass" type="button" aria-label="Night mode" aria-pressed="false">☾</button>
+<div id="prompt" class="glass" hidden></div>
+<div id="joy" class="glass touch-only"><div id="knob"></div></div>
+<button id="jumpBtn" class="btn tbtn touch-only" type="button">Jump</button>
+<button id="rollBtn" class="btn tbtn touch-only" type="button">Roll</button>
+<button id="boardBtn" class="btn tbtn touch-only" type="button" hidden>Board</button>
+
+
+<div id="osd" hidden aria-live="polite">
+  <div class="tl"><span class="rec">● REC</span><br><span id="osdTime">00:00.0</span></div>
+  <div class="tr"><span id="osdRings">RINGS 0/23</span><br><span id="osdNext"></span></div>
+  <div class="bl"><span id="osdAlt">ALT 0 M</span><br><span id="osdSpd">SPD 0 KM/H</span></div>
+  <div class="br"><span id="osdBat">16.8V</span><br><span id="osdSig">LQ 99</span></div>
+  <div class="mid" id="osdMsg"></div>
+  <div class="cross">+</div>
+  <div class="keys" id="osdKeys"></div>
+</div>
+
+<div id="droneUI" class="glass" hidden>
+  <button type="button" id="droneMode" aria-pressed="false">Mode · Easy</button>
+  <button type="button" id="droneFx" aria-pressed="true">Analog filter · On</button>
+</div>
+
+<canvas id="riff" hidden aria-label="Rhythm game: press D, F, J, K or the arrow keys when a note reaches its fret button"></canvas>
+<div id="riffUI" class="glass" hidden>
+  <button type="button" id="riffRestart">Restart</button>
+  <button type="button" id="riffLeave">Leave · Esc</button>
+</div>
+
+<div id="flightUI" hidden>
+  <div id="flLoad" class="aero-load" hidden><div class="orb"></div><p>Preparing the globe…</p><div class="bar"><i id="flLoadBar"></i></div><span id="flLoadPct">0%</span></div>
+  <div class="fl-top glass">
+    <span id="flCount">0/4 places</span>
+    <span class="fl-next"><span id="flArrow">➤</span> <span id="flNext"></span></span>
+    <button type="button" id="flNames" aria-pressed="true" aria-label="Show country names">Names · On</button>
+    <button type="button" id="flLeave">Leave · Esc</button>
+  </div>
+  <div id="flGauge" aria-label="Speed and position"><svg id="flDial" viewBox="0 0 200 150"></svg><div class="lcd"><span id="flLat">N 00.0000°</span><span id="flLon">E 000.0000°</span><span id="flAlt">ALT 01200 m</span></div></div>
+  <canvas id="flMap" class="glass" width="640" height="320" aria-label="World map: your plane and the places to visit"></canvas>
+  <div id="flCard" class="fl-card glass" hidden></div>
+  <div id="flCountry" class="fl-country glass" hidden aria-live="polite"></div>
+  <div class="fl-keys glass"><kbd>A</kbd>/<kbd>D</kbd> steer · <kbd>W</kbd>/<kbd>S</kbd> set speed · <kbd>E</kbd>/<kbd>Q</kbd> up/down · <kbd>Shift</kbd> boost · <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> or drag: camera · wheel: zoom</div>
+</div>
+
+<div id="welcome" class="overlay">
+  <div class="card glass welcome" role="dialog" aria-modal="true" aria-labelledby="welTitle">
+    <h1 id="welTitle">Robin Paulik</h1>
+    <p class="lead" id="welTag"></p>
+    <p>An interactive 3D portfolio: walk around, open the glowing labels, fly around the world and jam on stage.</p>
+    <div class="wel-btns">
+      <button type="button" class="btn" id="welGo">Explore in 3D</button>
+      <button type="button" class="btn ghost" id="welCv">View résumé</button>
+    </div>
+    <p class="keys"><kbd>W A S D</kbd> move · <kbd>Shift</kbd> sprint · <kbd>Space</kbd> jump · <kbd>F</kbd> open · drag to look · <kbd>N</kbd> night</p>
+    <label class="wel-lite"><input type="checkbox" id="welLite"> Lite mode <span>(smoother on older computers and phones)</span></label>
+  </div>
+</div>
+<div id="toast" class="glass" hidden role="status"></div>
+
+<div id="card" class="overlay" hidden>
+  <div class="panel glass" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+    <div class="panel-head">
+      <h2 id="cardTitle"></h2>
+      <button id="cardClose" class="close" type="button" aria-label="Close">×</button>
+    </div>
+    <div id="cardBody" class="panel-body"></div>
+  </div>
+</div>
+
+<div id="resume" class="overlay scroll" hidden>
+  <article class="resume glass" aria-label="Résumé">
+    <button id="resumeClose" class="close" type="button" aria-label="Close the résumé">×</button>
+    <div id="resumeBody"></div>
+  </article>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script type="module" src="js/main.js"></script>

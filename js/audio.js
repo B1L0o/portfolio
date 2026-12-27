@@ -1,0 +1,69 @@
+// Musique d'ambiance, effets sonores et ronronnement de la planche
+let ac = null, master = null, muted = false, hum = null, pad = null;
+
+export function initAudio() {
+  if (ac) return;
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
+  pad = ac.createGain(); pad.connect(master);
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.connect(pad);
+  const chords = [[261.6, 329.6, 392, 493.9], [220, 261.6, 329.6, 392], [174.6, 220, 261.6, 329.6], [196, 246.9, 293.7, 392]];
+  let k = 0;
+  const play = () => {
+    const t = ac.currentTime;
+    chords[k++ % 4].forEach(f => [0, 3].forEach(det => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f; o.detune.value = det;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.022, t + 1.4); g.gain.linearRampToValueAtTime(0, t + 4.6);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t + 4.7);
+    }));
+  };
+  play(); setInterval(() => { if (ac.state === 'running') play(); }, 4000);
+
+  // Souffle doux de la planche : deux oscillateurs filtrés
+  const o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+  o.type = 'triangle'; o2.type = 'sine'; o.frequency.value = 90; o2.frequency.value = 181;
+  f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = 0;
+  o.connect(f); o2.connect(f); f.connect(g); g.connect(master); o.start(); o2.start();
+  hum = { o, o2, f, g };
+}
+
+export function toggleMute() {
+  initAudio(); muted = !muted;
+  if (master) master.gain.value = muted ? 0 : 0.9;
+  return muted;
+}
+
+export function tone(freqs, type = 'sine', gap = 0.07, dur = 0.6, vol = 0.12) {
+  if (!ac) return;
+  const t0 = ac.currentTime;
+  freqs.forEach((f, i) => {
+    const o = ac.createOscillator(), g = ac.createGain(), t = t0 + i * gap;
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur);
+  });
+}
+
+export function bloop(f0 = 320, f1 = 720, vol = 0.08, dur = 0.2) {
+  if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.75);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+}
+
+export function setHum(level, speed) {
+  if (!hum) return;
+  const t = ac.currentTime;
+  hum.g.gain.setTargetAtTime(muted ? 0 : level, t, 0.12);
+  hum.o.frequency.setTargetAtTime(80 + speed * 4, t, 0.1);
+  hum.o2.frequency.setTargetAtTime(161 + speed * 8, t, 0.1);
+  hum.f.frequency.setTargetAtTime(350 + speed * 45, t, 0.1);
+}
+
+// Sortie partagée pour le mini-jeu de guitare, et coupure de la nappe d'ambiance pendant qu'on joue
+export const audioOut = () => ac && { ac, out: master };
+export function duck(on) {
+  if (pad) pad.gain.setTargetAtTime(on ? 0 : 1, ac.currentTime, 0.3);
+}

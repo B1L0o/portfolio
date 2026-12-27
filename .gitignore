@@ -1,0 +1,9 @@
+# Système et tests
+.DS_Store
+_t_*.html
+
+# Sources de modèles 3D brutes (la télé est intégrée en base64 dans js/data/models.js)
+old-crt-tv-psxps1-style-low-poly/
+classical-guitar-ps1-low-poly/
+low_poly_plane.glb
+assets/models/guitar.jpg
