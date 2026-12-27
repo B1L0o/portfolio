@@ -10,7 +10,7 @@ const pav = new THREE.Group(); scene.add(pav);
 export const mirror = new THREE.Reflector(new THREE.CircleGeometry(R, 64), { textureWidth: 512, textureHeight: 512, color: 0x8a9aa0, clipBias: 0.003 });
 mirror.rotation.x = -Math.PI / 2; mirror.position.y = FLOOR + 0.05; pav.add(mirror);
 perf.mirrors.push(mirror); mirror.visible = !perf.lite;
-{ const fake = new THREE.Mesh(new THREE.CircleGeometry(R, 64), fakeMirrorMat); fake.rotation.x = -Math.PI / 2; fake.position.y = FLOOR + 0.05; fake.receiveShadow = true; pav.add(fake); perf.fakes.push(fake); fake.visible = perf.lite; }
+{ const fake = new THREE.Mesh(new THREE.CircleGeometry(R, 64), fakeMirrorMat); fake.rotation.x = -Math.PI / 2; fake.position.y = FLOOR + 0.045; fake.receiveShadow = true; fake.userData.dyn = true; pav.add(fake); perf.fakes.push(fake); fake.visible = perf.lite; }   // dyn : jamais fusionné, pour pouvoir le masquer
 // Sol blanc sous le miroir : c'est lui qu'on voit en mode allégé (miroir coupé)
 { const base = new THREE.Mesh(new THREE.CircleGeometry(R, 64), new THREE.MeshStandardMaterial({ color: C(0xc9e4f2), roughness: 0.2 })); base.rotation.x = -Math.PI / 2; base.position.y = FLOOR + 0.02; base.receiveShadow = true; pav.add(base); }
 export const floorGloss = new THREE.Mesh(new THREE.CircleGeometry(R, 96), new THREE.MeshStandardMaterial({

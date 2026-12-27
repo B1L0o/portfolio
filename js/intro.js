@@ -36,10 +36,11 @@ const GAMES = {
 // ---------- Fenêtre « How to play » ----------
 const panel = document.createElement('div');
 panel.className = 'overlay'; panel.id = 'howto'; panel.hidden = true;
-panel.innerHTML = `<div class="card glass howto" role="dialog" aria-modal="true" aria-labelledby="htTitle">
+// Même style que les étiquettes 3D du couloir : pastille de verre bleu glacé, liseré cyan, texte marine cerné de blanc
+panel.innerHTML = `<div class="howto" role="dialog" aria-modal="true" aria-labelledby="htTitle">
   <p class="ht-kicker">How to play</p><h2 id="htTitle"></h2><ol id="htSteps"></ol>
-  <div class="wel-btns"><button type="button" class="btn" id="htGo">Play ▶</button><button type="button" class="btn ghost" id="htBack">Back</button></div>
-  <label class="wel-lite"><input type="checkbox" id="htSkip"> Don't show this again</label></div>`;
+  <div class="ht-btns"><button type="button" class="ht-pill go" id="htGo">Play ▶</button><button type="button" class="ht-pill" id="htBack">Back</button></div>
+  <label class="ht-skip"><input type="checkbox" id="htSkip"> Don't show this again</label></div>`;
 document.body.append(panel);
 const $ = id => panel.querySelector('#' + id);
 let pending = null, current = null;

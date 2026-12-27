@@ -10,7 +10,7 @@ function mirrorFloor(x0, x1, z0, z1) {
   m.rotation.x = -Math.PI / 2; m.position.set(cx, FLOOR + 0.104, cz); scene.add(m);   // juste au-dessus des dalles, sous le tapis
   perf.mirrors.push(m); m.visible = !perf.lite;
   const fake = new THREE.Mesh(new THREE.PlaneGeometry(w, d), fakeMirrorMat);
-  fake.rotation.x = -Math.PI / 2; fake.position.set(cx, FLOOR + 0.104, cz); scene.add(fake); perf.fakes.push(fake); fake.visible = perf.lite;
+  fake.rotation.x = -Math.PI / 2; fake.position.set(cx, FLOOR + 0.1, cz); fake.userData.dyn = true; scene.add(fake); perf.fakes.push(fake); fake.visible = perf.lite;
   const gloss = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({
     color: C(0xf2fbff), roughness: 0.15, transparent: true, opacity: 0.5, emissive: C(0xe6f7ff), emissiveIntensity: 0.2, depthWrite: false
   }));

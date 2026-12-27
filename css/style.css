@@ -64,7 +64,7 @@ canvas { display: block; }
 }
 .card p { margin: 0; line-height: 1.5; font-size: 15px; max-width: 36ch; }
 .welcome { max-width: 520px; padding: 34px 32px 26px; }
-@media (max-width: 480px) { .welcome, .howto { padding: 24px 18px 20px; } .card h1 { font-size: 38px; } .howto h2 { font-size: 28px; } }
+@media (max-width: 480px) { .welcome { padding: 24px 18px 20px; } .card h1 { font-size: 38px; } }
 .welcome .lead { font: 17px var(--display); color: var(--aqua-deep); margin-top: -4px; }
 .wel-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 6px 0 2px; }
 .wel-btns .btn { padding: 12px 30px; }
@@ -337,15 +337,38 @@ body.tennis #prompt, body.tennis #boardBtn, body.tennis #parkourHUD { display: n
 @media (prefers-reduced-motion: reduce) { #tennisBig.pop, #introBig.pop { animation: none; } }
 #introBig { z-index: 9; font-size: 96px; }
 
-/* Fenêtre « How to play » avant chaque jeu */
-#howto { z-index: 10; background: rgba(0, 40, 80, .28); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
-.howto { max-width: 480px; padding: 26px 28px 22px; gap: 12px; }
-.howto .ht-kicker { font: 13px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--aqua-deep); }
-.howto h2 { margin: -6px 0 2px; font: 34px/1.1 var(--display); color: #0062e0; text-shadow: 0 1px 0 #fff; }
+/* Fenêtre « How to play » : même style que les étiquettes 3D du couloir (pastille de verre, liseré cyan, texte marine cerné de blanc) */
+#howto { z-index: 10; background: radial-gradient(ellipse at center, rgba(0,60,120,.15), rgba(0,40,90,.4)); }
+.howto {
+  --ink-label: #053a70; --rim: #19b6ff;
+  position: relative; width: 100%; max-width: 480px; padding: 26px 26px 20px; display: grid; gap: 12px; justify-items: center; text-align: center;
+  border-radius: 36px; border: 6px solid var(--rim);
+  background: linear-gradient(180deg, #ffffff 0%, #f0faff 45%, #d9f1ff 100%);
+  box-shadow: 0 0 0 2px rgba(255,255,255,.9) inset, 0 -6px 14px rgba(25,182,255,.18) inset, 0 0 26px rgba(25,182,255,.55), 0 14px 30px rgba(0,50,110,.3);
+  animation: htPop .5s cubic-bezier(.2,1.5,.4,1), htSway 4.5s ease-in-out .5s infinite;
+}
+.howto::before { content: ""; position: absolute; left: 6%; right: 6%; top: 5px; height: 38%; border-radius: 30px 30px 60% 60% / 30px 30px 24px 24px; background: linear-gradient(rgba(255,255,255,.95), rgba(255,255,255,0)); pointer-events: none; }
+.howto > * { position: relative; }
+.howto .ht-kicker { margin: 0; font: 13px var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--rim); }
+.howto h2, .howto .ht-pill, .howto li p { color: var(--ink-label); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 1px 0 #fff; }
+.howto h2 { margin: -4px 0 4px; font: 38px/1.05 var(--display); }
 .howto ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; width: 100%; text-align: left; }
-.howto li { display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 16px; background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(220,244,255,.5)); border: 1px solid #fff; }
-.howto li p { max-width: none; font-size: 14px; }
-.howto .ht-n { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font: 20px var(--display); color: #fff; background: radial-gradient(circle at 35% 28%, #b6ff7a, #3ec81a 60%, #1f8a0a); box-shadow: inset 0 -3px 6px rgba(0,60,0,.35), 0 2px 6px rgba(0,90,0,.3); text-shadow: 0 1px 1px rgba(0,60,0,.5); }
+.howto li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: center; padding: 9px 14px 9px 9px; border-radius: 999px; border: 3px solid var(--rim);
+  background: linear-gradient(180deg, #ffffff, #e6f6ff); box-shadow: 0 0 10px rgba(25,182,255,.35), 0 2px 0 rgba(255,255,255,.9) inset; }
+.howto li p { margin: 0; max-width: none; font: 14px/1.35 var(--display); }
+.howto .ht-n { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 18px var(--display); color: #fff;
+  background: radial-gradient(circle at 35% 28%, #8fe0ff, var(--rim) 55%, #0a86d0); box-shadow: inset 0 -3px 5px rgba(0,50,110,.35), 0 0 8px rgba(25,182,255,.6); text-shadow: 0 1px 1px rgba(0,40,90,.5); }
+.howto kbd { border-color: var(--rim); color: var(--ink-label); }
+.ht-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.ht-pill { font: 19px var(--display); padding: 10px 30px; border-radius: 999px; cursor: pointer; border: 4px solid var(--rim);
+  background: linear-gradient(180deg, #ffffff, #e2f4ff); box-shadow: 0 0 12px rgba(25,182,255,.45), 0 2px 0 #fff inset; transition: transform .15s; }
+.ht-pill.go { border-color: #3ec81a; box-shadow: 0 0 14px rgba(62,200,26,.55), 0 2px 0 #fff inset; }
+.ht-pill:hover, .ht-pill:focus-visible { transform: scale(1.06); outline: none; }
+.ht-skip { font: 13px var(--display); color: #2a6fb0; display: flex; gap: 6px; align-items: center; cursor: pointer; }
+@keyframes htPop { from { transform: scale(.3); opacity: 0; } }
+@keyframes htSway { 0%, 100% { transform: rotate(-.6deg); } 50% { transform: rotate(.6deg); } }
+@media (prefers-reduced-motion: reduce) { .howto { animation: none; } }
+@media (max-width: 480px) { .howto { padding: 20px 14px 16px; border-radius: 28px; border-width: 5px; } .howto h2 { font-size: 30px; } .ht-pill { padding: 9px 24px; } }
 
 /* Erreur de chargement : message lisible et bouton pour recharger */
 .boot-err { display: grid; gap: 10px; justify-items: center; max-width: min(420px, calc(100vw - 32px)); margin-top: 8px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,.9); border: 1px solid #fff; color: #7a1030; font-size: 14px; line-height: 1.4; text-align: center; }
