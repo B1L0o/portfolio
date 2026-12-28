@@ -478,9 +478,9 @@ function updateCountry(dt) {
 
 // ---------- Avion et état du vol ----------
 const plane = makePlane(); plane.scale.setScalar(0.02); fs.add(plane);
-const CAM_H = 3.2;   // par défaut : caméra à la verticale de l'avion, le nez vers le haut de l'écran
+const CAM_H = 7, CAM_TILT = 0.95;   // par défaut : caméra inclinée derrière l'avion, l'horizon en haut de l'écran
 const SPD = 10 / R;   // vitesses angulaires : même vitesse au sol qu'avant, donc des trajets bien plus longs
-const F = { alt: ALT, altT: ALT, cyaw: 0, ctilt: 0, cdist: CAM_H, on: false, p: new THREE.Vector3(), h: new THREE.Vector3(), speed: 0.04 * SPD, cruise: 0.04 * SPD, showNames: true, bank: 0, back: null, near: null };
+const F = { alt: ALT, altT: ALT, cyaw: 0, ctilt: CAM_TILT, cdist: CAM_H, on: false, p: new THREE.Vector3(), h: new THREE.Vector3(), speed: 0.04 * SPD, cruise: 0.04 * SPD, showNames: true, bank: 0, back: null, near: null };
 export const isFlightOn = () => F.on;
 export const isFlightReady = () => !!heights;   // Terre prête : le compte à rebours peut commencer
 const tmp = new THREE.Vector3(), right = new THREE.Vector3(), m4 = new THREE.Matrix4(), camAim = new THREE.Vector3();
@@ -488,7 +488,7 @@ const tmp = new THREE.Vector3(), right = new THREE.Vector3(), m4 = new THREE.Mat
 export function enterFlight(back) {
   rush = true; buildEarth();
   trail.life.fill(0);
-  F.on = true; F.back = back; F.near = null; F.speed = F.cruise = 0.04 * SPD; F.cyaw = F.ctilt = 0; F.cdist = CAM_H;
+  F.on = true; F.back = back; F.near = null; F.speed = F.cruise = 0.04 * SPD; F.cyaw = 0; F.ctilt = CAM_TILT; F.cdist = CAM_H; F.snapCam = true;
   CITIES.forEach(c => { c.seen = false; c.s = c.v = 0; c.label.visible = false; });
   // Départ juste au sud de Paris, cap au nord
   F.p.copy(latlon(44, 1)); F.h.copy(latlon(50, 1)).sub(tmp.copy(F.p).multiplyScalar(F.p.dot(latlon(50, 1)))).normalize();
@@ -591,7 +591,7 @@ export function updateFlight(dt, t, mv) {
   F.cdist = clamp(F.cdist * Math.exp(input.wheel * 0.0015), 0.6, 16);
   const back = camAim.copy(F.h).multiplyScalar(Math.cos(F.cyaw)).addScaledVector(right, Math.sin(F.cyaw));   // « avant » vu par la caméra
   const want = tmp.copy(F.p).multiplyScalar(Math.cos(F.ctilt)).addScaledVector(back, -Math.sin(F.ctilt)).multiplyScalar(F.cdist).add(plane.position);
-  camera.position.lerp(want, damp(7, dt));
+  if (F.snapCam) { camera.position.copy(want); F.snapCam = false; } else camera.position.lerp(want, damp(7, dt));   // au départ : directement en place
   camera.up.copy(back).multiplyScalar(Math.cos(F.ctilt)).addScaledVector(F.p, Math.sin(F.ctilt)).normalize();
   camera.lookAt(plane.position);
   key.position.copy(F.p).multiplyScalar(R * 3).addScaledVector(right, -R * 2).addScaledVector(F.h, R); key.target.position.set(0, 0, 0);   // soleil rasant de côté : les reliefs ressortent

@@ -355,3 +355,9 @@ body.tennis #prompt, body.tennis #boardBtn, body.tennis #parkourHUD { display: n
 .boot-err span { color: #3a4a5a; font-size: 12px; word-break: break-word; }
 .boot-err button { font: 15px var(--display); padding: 8px 22px; border-radius: 999px; border: 1px solid #9fd6f5; background: linear-gradient(#fff, #dff3ff); color: #0062e0; }
 .boot-err.fixed { position: fixed; z-index: 20; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }
+
+/* Téléportation : éclair bleu plein écran */
+#tpFlash { position: fixed; inset: 0; z-index: 7; pointer-events: none; opacity: 0; background: radial-gradient(circle at center, rgba(200,250,255,.95), rgba(40,140,255,.85) 55%, rgba(0,40,140,.9)); }
+#tpFlash.on { animation: tpFlash .7s ease-out; }
+@keyframes tpFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #tpFlash.on { animation-duration: .2s; } }
