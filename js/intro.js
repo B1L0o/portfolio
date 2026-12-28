@@ -22,7 +22,8 @@ const GAMES = {
   plane: { title: 'Plane', steps: [
     `Steer with ${k('A D')}, set your cruise speed with ${k('W S')}, climb or dive with ${k('E Q')}.`,
     `The green arrow points to the next place to visit. Hold ${k('Shift')} for a speed boost.`,
-    'Fly over countries to read about them. Drag or use the arrows to look around, scroll to zoom.'] },
+    'Fly over countries to read about them. Drag or use the arrows to look around, scroll to zoom.'],
+    choice: { key: 'planeCam', label: 'Camera', options: [['base', 'Default'], ['behind', 'Behind'], ['top', 'Top']] } },
   parkour: { title: 'Parkour', steps: [
     'The timer starts at GO: jump from platform to platform toward the FINISH ★.',
     `Run with ${k('W A S D')}, sprint with ${k('Shift')}, jump with ${k('Space')}.`,
@@ -39,7 +40,7 @@ panel.className = 'overlay'; panel.id = 'howto'; panel.hidden = true;
 // Même style que les fiches d'info : bandeau bleu brillant, corps blanc, étapes à puces vertes
 panel.innerHTML = `<div class="panel glass howto" role="dialog" aria-modal="true" aria-labelledby="htTitle">
   <div class="panel-head"><h2 id="htTitle"></h2><button type="button" class="close" id="htBack" aria-label="Back">×</button></div>
-  <div class="panel-body"><ol id="htSteps"></ol>
+  <div class="panel-body"><ol id="htSteps"></ol><div class="ht-choice" id="htChoice" hidden></div>
     <div class="ht-foot"><button type="button" class="btn" id="htGo">Play ▶</button>
     <label class="wel-lite"><input type="checkbox" id="htSkip"> Don't show this again</label></div></div></div>`;
 document.body.append(panel);
@@ -75,6 +76,17 @@ export function howTo(id, play, once = false) {
   const g = GAMES[id]; current = id; pending = play;
   $('htTitle').textContent = `How to play · ${g.title}`;
   $('htSteps').innerHTML = g.steps.map((s, i) => `<li><span class="ht-n">${i + 1}</span><span>${s}</span></li>`).join('');
+  // Choix proposé avant de jouer (caméra de l'avion), mémorisé dans le navigateur
+  const ch = $('htChoice'); ch.hidden = !g.choice;
+  if (g.choice) {
+    let cur = g.choice.options[0][0];
+    try { cur = localStorage.getItem(g.choice.key) || cur; } catch (e) { /* stockage indisponible */ }
+    ch.innerHTML = `<span>${g.choice.label}</span>` + g.choice.options.map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="${k === cur}">${t}</button>`).join('');
+    ch.querySelectorAll('button').forEach(b => b.onclick = () => {
+      try { localStorage.setItem(g.choice.key, b.dataset.k); } catch (e) { /* stockage indisponible */ }
+      ch.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b));
+    });
+  }
   $('htSkip').checked = false;
   panel.hidden = false; $('htGo').focus();
 }

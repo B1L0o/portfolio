@@ -478,7 +478,10 @@ function updateCountry(dt) {
 
 // ---------- Avion et état du vol ----------
 const plane = makePlane(); plane.scale.setScalar(0.02); fs.add(plane);
-const CAM_H = 1.3, CAM_TILT = 0.95, CAM_YAW = -0.5;   // par défaut : caméra inclinée, un peu à droite de l'avion, l'horizon en haut
+// Caméras au choix (fenêtre « How to play ») : distance, inclinaison (0 = à la verticale), décalage autour de l'avion
+export const CAMS = { base: [1.3, 0.95, -0.5], behind: [0.75, 1.2, 0], top: [3.4, 0, 0] };
+const camPreset = () => { let k = 'base'; try { k = localStorage.getItem('planeCam') || k; } catch (e) { /* stockage indisponible */ } return CAMS[k] || CAMS.base; };
+const [CAM_H, CAM_TILT, CAM_YAW] = CAMS.base;   // par défaut : caméra inclinée, un peu à droite de l'avion, l'horizon en haut
 const SPD = 10 / R;   // vitesses angulaires : même vitesse au sol qu'avant, donc des trajets bien plus longs
 const F = { alt: ALT, altT: ALT, cyaw: CAM_YAW, ctilt: CAM_TILT, cdist: CAM_H, on: false, p: new THREE.Vector3(), h: new THREE.Vector3(), speed: 0.04 * SPD, cruise: 0.04 * SPD, showNames: true, bank: 0, back: null, near: null };
 export const isFlightOn = () => F.on;
@@ -488,7 +491,7 @@ const tmp = new THREE.Vector3(), right = new THREE.Vector3(), m4 = new THREE.Mat
 export function enterFlight(back) {
   rush = true; buildEarth();
   trail.life.fill(0);
-  F.on = true; F.back = back; F.near = null; F.speed = F.cruise = 0.04 * SPD; F.cyaw = CAM_YAW; F.ctilt = CAM_TILT; F.cdist = CAM_H; F.snapCam = true;
+  F.on = true; F.back = back; F.near = null; F.speed = F.cruise = 0.04 * SPD; [F.cdist, F.ctilt, F.cyaw] = camPreset(); F.snapCam = true;
   CITIES.forEach(c => { c.seen = false; c.s = c.v = 0; c.label.visible = false; });
   // Départ juste au sud de Paris, cap au nord
   F.p.copy(latlon(44, 1)); F.h.copy(latlon(50, 1)).sub(tmp.copy(F.p).multiplyScalar(F.p.dot(latlon(50, 1)))).normalize();
