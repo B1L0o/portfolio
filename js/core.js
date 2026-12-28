@@ -16,32 +16,34 @@ export const LAKE = { x: 95, z: -60, r: 42 };
 export const G = { x: 0, z: 62 };     // jardin
 export const PC = { x: -64, z: 46 };  // ancien emplacement des plateformes (repère du parcours du drone)
 export const FOUNTAIN = { x: 34, z: -34 };   // grande fontaine, au sud-est du pavillon
-// Pavillon
+// Lobby : le pavillon de verre au centre, une entrée par direction
 export const R = 28, ROOF = FLOOR + 9, DOOR = 0.22, SIDE = 0.11;
-export const OPEN = [{ a: 0, h: DOOR }, { a: -Math.PI / 2, h: SIDE }];
-// Couloir de l'aquarium (vers -x) puis salon au bout
-export const CZ = 3, CX0 = -27.84, CX1 = -48, CH = 4.2, RX1 = -68, RZ = 10, RH = 5.5;
-// Couloirs nord et sud depuis le salon : magasin de musique au sud, salle des écoles au nord
-export const HX = -52.5, HW = 2.9;
-export const SHOP = { x0: HX - 10, x1: HX + 10, z0: -40, z1: -22, h: 6, door: [HX - 3, HX + 3], doorH: CH };
-export const EDU = { x0: HX - 9.5, x1: HX + 9.5, z0: 22, z1: 36, h: 5.5 };
-export const HALLS = [{ x0: HX - HW, x1: HX + HW, z0: SHOP.z1, z1: -RZ, h: CH }, { x0: HX - HW, x1: HX + HW, z0: RZ, z1: EDU.z0, h: CH }];
-// Couloir ouest derrière le salon, puis la salle des expériences (station spatiale)
+export const OPEN = [{ a: 0, h: DOOR }, { a: -Math.PI / 2, h: SIDE }, { a: Math.PI / 2, h: SIDE }, { a: Math.PI, h: SIDE }];
+// Village : un bâtiment par salle, reliés au lobby par des chemins
+// Projets (ancien salon) à l'ouest, porte à l'est face au lobby ; CZ = demi-largeur de cette porte
+export const CZ = 3, CX1 = -48, CH = 4.2, RX1 = -68, RZ = 10, RH = 5.5;
+export const PROJ = { x0: RX1, x1: CX1, z0: -RZ, z1: RZ, h: RH };
+export const HW = 2.9;   // demi-largeur des portes de la Formation et de l'Expérience
+// Magasin de musique au sud du lobby (porte au nord) ; salle de tennis au sud-est (porte au nord)
+export const SHOP = { x0: -10, x1: 10, z0: -72, z1: -54, h: 6, door: [-3, 3], doorH: CH };
+export const TENNIS = { x0: 18, x1: 38, z0: -104, z1: -72, h: 6, door: [19.2, 22.4] };
+// Formation au nord-est (porte au sud), Expérience (station spatiale) loin à l'ouest (porte à l'est)
+export const EDU = { x0: 36, x1: 55, z0: 14, z1: 28, h: 5.5 };
+export const EX = (EDU.x0 + EDU.x1) / 2;
 export const EXP = { x0: RX1 - 30, x1: RX1 - 12, z0: -10, z1: 10, h: 6 };
-export const WHALL = { x0: EXP.x1, x1: RX1, z0: -HW, z1: HW, h: CH };
-// Salle du mur de tennis, derrière le magasin de musique (porte dans le mur du fond du magasin)
-export const TENNIS = { x0: HX - 10, x1: HX + 10, z0: -72, z1: SHOP.z0, h: 6, door: [HX - 8.8, HX - 5.6] };
-export const ROOMS = [SHOP, EDU, EXP, WHALL, TENNIS, ...HALLS];
+export const ROOMS = [PROJ, SHOP, EDU, EXP, TENNIS];
 // Murs pleins au-dessus des portes (pour le drone)
 export const LINTELS = [
   { z: SHOP.z1, x0: SHOP.door[0], x1: SHOP.door[1], y0: FLOOR + SHOP.doorH, y1: FLOOR + SHOP.h },
-  { z: EDU.z0, x0: HX - HW, x1: HX + HW, y0: FLOOR + CH, y1: FLOOR + EDU.h },
-  { z: -RZ, x0: HX - HW, x1: HX + HW, y0: FLOOR + CH, y1: FLOOR + RH },
-  { z: RZ, x0: HX - HW, x1: HX + HW, y0: FLOOR + CH, y1: FLOOR + RH },
-  { x: RX1, z0: -HW, z1: HW, y0: FLOOR + CH, y1: FLOOR + RH },
+  { z: EDU.z0, x0: EX - HW, x1: EX + HW, y0: FLOOR + CH, y1: FLOOR + EDU.h },
+  { x: CX1, z0: -CZ, z1: CZ, y0: FLOOR + CH, y1: FLOOR + RH },
   { x: EXP.x1, z0: -HW, z1: HW, y0: FLOOR + CH, y1: FLOOR + EXP.h },
-  { z: SHOP.z0, x0: TENNIS.door[0], x1: TENNIS.door[1], y0: FLOOR + CH, y1: FLOOR + SHOP.h }
+  { z: TENNIS.z1, x0: TENNIS.door[0], x1: TENNIS.door[1], y0: FLOOR + CH, y1: FLOOR + TENNIS.h }
 ];
+// Portes des bâtiments (point juste devant, côté extérieur) : départ des chemins
+export const DOORS = {
+  projects: [CX1 + 1, 0], shop: [0, SHOP.z1 + 1], edu: [EX, EDU.z0 - 1], exp: [EXP.x1 + 1, 0], tennis: [(TENNIS.door[0] + TENNIS.door[1]) / 2, TENNIS.z1 + 1]
+};
 
 const ss = (x, a, b) => THREE.MathUtils.smoothstep(x, a, b);
 export function H(x, z) {
@@ -51,7 +53,7 @@ export function H(x, z) {
   if (ld < LAKE.r) { const t = 1 - ld / LAKE.r; y -= 10 * t * t * (3 - 2 * t); }
   const d = Math.hypot(x, z);
   if (d > 140) y += (d - 140) * 0.45 + Math.sin(x * 0.08) * Math.cos(z * 0.07) * (d - 140) * 0.15;
-  const bd = Math.hypot(Math.max(RX1 - 6 - x, 0, x + 22), Math.max(Math.abs(z) - RZ - 4, 0));
+  const bd = Math.hypot(Math.max(RX1 - 6 - x, 0, x + 22), Math.max(Math.abs(z) - RZ - 4, 0));   // esplanade entre le lobby et les Projets
   let w = Math.max(1 - ss(d, 40, 54), 1 - ss(Math.hypot(x - G.x, z - G.z), 20, 32), 1 - ss(bd, 0, 12));
   w = Math.max(w, 1 - ss(Math.hypot(x - FOUNTAIN.x, z - FOUNTAIN.z), 12, 22));   // terrain plat autour de la fontaine
   for (const q of ROOMS) w = Math.max(w, 1 - ss(Math.hypot(Math.max(q.x0 - 4 - x, 0, x - q.x1 - 4), Math.max(q.z0 - 4 - z, 0, z - q.z1 - 4)), 0, 12));
@@ -70,13 +72,9 @@ export const addSeg = (ax, az, bx, bz, top = FLOOR + 6) => segs.push({ ax, az, b
 
 // side : couloir filmé de profil (caméra fixe, quasi 2D) ; v = direction de visée, half = demi-largeur
 export const ZONES = [
-  { x0: CX1, x1: CX0 + 0.3, z0: -CZ, z1: CZ, ceil: FLOOR + CH, cam: [RX1 + 0.6, -16, -CZ + 0.45, CZ - 0.45], d: 4.5,
-    side: { cx: (CX0 + CX1) / 2, cz: 0, vx: 0, vz: 1, len: CX0 - CX1, half: CZ } },
-  { x0: RX1, x1: CX1, z0: -RZ, z1: RZ, ceil: FLOOR + RH, cam: [RX1 + 0.6, CX1 - 0.5, -RZ + 0.5, RZ - 0.5], d: 7 },
-  ...HALLS.map(q => ({ ...q, ceil: FLOOR + CH, side: { cx: HX, cz: (q.z0 + q.z1) / 2, vx: -1, vz: 0, len: q.z1 - q.z0, half: HW } })),
+  { ...PROJ, ceil: FLOOR + RH, cam: [RX1 + 0.6, CX1 + 10, -RZ + 0.5, RZ - 0.5], d: 7 },
   { ...SHOP, ceil: FLOOR + SHOP.h, cam: [SHOP.x0 + 0.6, SHOP.x1 - 0.6, SHOP.z0 + 0.6, SHOP.z1 + 10], d: 6.5 },
   { ...EDU, ceil: FLOOR + EDU.h, cam: [EDU.x0 + 0.6, EDU.x1 - 0.6, EDU.z0 - 10, EDU.z1 - 0.6], d: 6.5 },
-  { ...WHALL, ceil: FLOOR + CH, side: { cx: (WHALL.x0 + WHALL.x1) / 2, cz: 0, vx: 0, vz: 1, len: WHALL.x1 - WHALL.x0, half: HW } },
   { ...EXP, ceil: FLOOR + EXP.h, cam: [EXP.x0 + 0.6, EXP.x1 + 10, EXP.z0 + 0.6, EXP.z1 - 0.6], d: 6.5 },
   { ...TENNIS, ceil: FLOOR + TENNIS.h, cam: [TENNIS.x0 + 0.6, TENNIS.x1 - 0.6, TENNIS.z0 + 0.6, TENNIS.z1 - 0.6], d: 7 }
 ];

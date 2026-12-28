@@ -1,6 +1,6 @@
 // Salle du mur de tennis (derrière le magasin de musique) et son mini-jeu :
 // on frappe la balle contre le mur en visant une cible qui rétrécit et se déplace à chaque coup réussi.
-import { THREE, C, FLOOR, TENNIS, SHOP, clamp, damp, addSeg, addCol, animators, regCull } from '../core.js';
+import { THREE, C, FLOOR, CH, TENNIS, clamp, damp, addSeg, addCol, animators, regCull } from '../core.js';
 import { scene, camera, renderer } from '../scene.js';
 import { whiteGloss, canvasTex, rbox } from '../materials.js';
 import { box } from './common.js';
@@ -15,20 +15,27 @@ import { howTo } from '../intro.js';
 
 const { x0, x1, z0, z1, h: TH, door } = TENNIS, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, T = 0.3;
 const room = new THREE.Group(); scene.add(room);
-regCull(room, { box: { x0, x1, z0, z1: SHOP.z1, m: 4 } });   // visible depuis le magasin (porte du fond)
+regCull(room, { box: { x0, x1, z0, z1, m: 6 } });
 const S = { parent: room }, SC = { parent: room, cast: true };
 const wallIn = new THREE.MeshPhysicalMaterial({ color: C(0xeef9ff), roughness: 0.15, clearcoat: 1, emissive: C(0xe2f4ff), emissiveIntensity: 0.18 });
 const lightMat = new THREE.MeshBasicMaterial({ color: C(0xf2fdff) });
 
-// ---------- Coque : murs blancs, toit, rampes lumineuses (le mur nord est celui du magasin) ----------
+// ---------- Coque : murs blancs, toit, rampes lumineuses ; porte au nord, côté lobby ----------
 box(T, TH, z1 - z0 + T, whiteGloss, x0 - T / 2, FLOOR + TH / 2, cz - T / 2, SC);
 box(T, TH, z1 - z0 + T, whiteGloss, x1 + T / 2, FLOOR + TH / 2, cz - T / 2, SC);
 box(x1 - x0 + T * 2, TH, T, whiteGloss, cx, FLOOR + TH / 2, z0 - T / 2, SC);
-box(x1 - x0 + T * 2, 0.4, z1 - z0 + T - 0.02, whiteGloss, cx, FLOOR + TH + 0.2, cz - T / 2, SC);
+box(x1 - x0 + T * 2, 0.4, z1 - z0 + T * 2, whiteGloss, cx, FLOOR + TH + 0.2, cz, SC);
 [x0 + 0.02, x1 - 0.02].forEach(x => box(0.02, TH - 0.1, z1 - z0 - 0.4, wallIn, x, FLOOR + TH / 2, cz, S));
 for (let x = x0 + 3; x < x1 - 2; x += 4) box(0.35, 0.04, z1 - z0 - 6, lightMat, x, FLOOR + TH - 0.03, cz, S);
 const top = FLOOR + TH + 0.3;
 addSeg(x0, z0, x0, z1, top); addSeg(x1, z0, x1, z1, top); addSeg(x0, z0, x1, z0, top);
+// Mur nord percé de la porte, linteau au-dessus
+box(door[0] - x0 + T, TH, T, whiteGloss, (x0 - T + door[0]) / 2, FLOOR + TH / 2, z1 + T / 2, SC);
+box(x1 + T - door[1], TH, T, whiteGloss, (door[1] + x1 + T) / 2, FLOOR + TH / 2, z1 + T / 2, SC);
+box(door[1] - door[0], TH - CH, T, whiteGloss, (door[0] + door[1]) / 2, FLOOR + CH + (TH - CH) / 2, z1 + T / 2, SC);
+box(door[0] - x0 - 0.1, TH - 0.1, 0.02, wallIn, (x0 + door[0]) / 2, FLOOR + TH / 2, z1 - 0.02, S);
+box(x1 - door[1] - 0.1, TH - 0.1, 0.02, wallIn, (door[1] + x1) / 2, FLOOR + TH / 2, z1 - 0.02, S);
+addSeg(x0, z1, door[0], z1, top); addSeg(door[1], z1, x1, z1, top);
 
 // Sol de court en résine bleue, lignes blanches
 const courtTex = canvasTex(512, 1024, g => {
@@ -51,13 +58,13 @@ const wallTex = canvasTex(1024, 512, g => {
 });
 const wallPanel = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 - 0.2, TH - 0.2), new THREE.MeshPhysicalMaterial({ map: wallTex, roughness: 0.6 }));
 wallPanel.position.set(cx, FLOOR + (TH - 0.2) / 2, z0 + 0.03); room.add(wallPanel);
-// Bandeau au-dessus de la porte (côté magasin)
+// Bandeau au-dessus de la porte, côté extérieur
 const signTex = canvasTex(512, 128, g => {
   const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#5cf05a'); gr.addColorStop(1, '#0a9a2c');
   g.fillStyle = gr; g.fillRect(0, 0, 512, 128); g.fillStyle = '#fff'; g.font = '60px "Varela Round", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🎾 TENNIS WALL', 256, 66);
 });
 const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 0.75), new THREE.MeshBasicMaterial({ map: signTex }));
-sign.position.set((door[0] + door[1]) / 2, FLOOR + 4.85, z1 + 0.18); sign.rotation.y = Math.PI; room.add(sign);
+sign.position.set((door[0] + door[1]) / 2, FLOOR + 4.85, z1 + T + 0.02); room.add(sign);
 // Bac à balles et banc
 const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.38, 0.8, 20, 1, true), new THREE.MeshPhysicalMaterial({ color: C(0xe8eef4), metalness: 0.6, roughness: 0.2, side: THREE.DoubleSide }));
 basket.position.set(x1 - 1.6, FLOOR + 0.4, z1 - 3); room.add(basket);

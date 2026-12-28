@@ -144,5 +144,5 @@ animators.push((t, dt, ctx) => {
     g.shadowBlur = 0; g.fillStyle = '#9cff5a'; g.font = '26px "Istok Web", "Segoe UI", sans-serif'; g.fillText('Space Applications · EPITA · Sopra Steria', 256, 108, 490);
   });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), new THREE.MeshBasicMaterial({ map: tex }));
-  m.rotation.y = Math.PI / 2; m.position.set(EXP.x1 + 12 + 0.02, FLOOR + CH + 0.62, 0); scene.add(m);
+  m.rotation.y = Math.PI / 2; m.position.set(EXP.x1 + 0.32, FLOOR + CH + 0.62, 0); scene.add(m);   // au-dessus de la porte, côté extérieur
 }

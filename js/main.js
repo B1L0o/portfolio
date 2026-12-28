@@ -1,5 +1,5 @@
 // Point d'entrée : assemble le monde et fait tourner la boucle de jeu
-import { THREE, FLOOR, H, HX, EDU, EXP, zoneAt, animators } from './core.js';
+import { THREE, FLOOR, H, EX, EDU, EXP, zoneAt, animators } from './core.js';
 import { renderer, scene, camera, sky, followShadow, setNight, isNight, updateNight, perf, setLite } from './scene.js';
 import { CV } from './data/cv.js';
 import { updatePerf, pruneShadows } from './perf.js';
@@ -22,6 +22,7 @@ import './world/shop.js';
 import './world/edu.js';
 import './world/space.js';
 import './world/floors.js';
+import './world/village.js';
 import { TOWER } from './world/aloha.js';
 import { isFlying, enterDrone, exitDrone, updateDrone, renderFPV, droneState, DRONE_SPOT } from './drone.js';
 import { updateSplash } from './splash.js';
@@ -74,10 +75,10 @@ const hawaii = [TOWER.x + Math.sin(TOWER.face) * 11 + Math.cos(TOWER.face) * 14,
 const SPOTS = {
   about: { p: [0, FLOOR, 8], face: Math.PI },
   drone: { p: [DRONE_SPOT.x, FLOOR, DRONE_SPOT.z + 2.2], face: Math.PI, pitch: 0.5 },   // juste devant, caméra un peu plus haute pour voir par-dessus Lumo
-  projects: { p: [-29, FLOOR, 0], face: -Math.PI / 2 },
+  projects: { p: [-57.5, FLOOR, 5], face: 0 },   // dans le bâtiment des Projets, face aux PC
   experience: { p: [EXP.x1 - 3, FLOOR, 0], face: -Math.PI / 2 },
   guitar: { p: [STAGE_FRONT[0] + Math.sin(STAGE.face) * 1.2, FLOOR, STAGE_FRONT[1] + Math.cos(STAGE.face) * 1.2], face: STAGE.face + Math.PI },
-  education: { p: [HX, FLOOR, EDU.z0 + 2.5], face: 0 },
+  education: { p: [EX, FLOOR, EDU.z0 + 2.5], face: 0 },
   parkour: { p: [START.x, FLOOR, START.z - 4], face: 0 },   // juste avant la porte de départ du parcours
   tennis: { p: [TENNIS_SPOT.x, FLOOR, TENNIS_SPOT.z - 1.5], face: Math.PI },   // à côté de la raquette, face au mur (caméra dans la salle)
   plane: { p: [EDU.x1 - 5.8, FLOOR, (EDU.z0 + EDU.z1) / 2], face: Math.PI / 2 - 0.35 },   // à l'ouest de l'avion, tourné vers son nez (caméra dans la salle)

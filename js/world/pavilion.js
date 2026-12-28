@@ -1,5 +1,5 @@
 // Grand pavillon de verre blanc avec puits de lumière
-import { THREE, C, FLOOR, R, ROOF, DOOR, SIDE, CH, addCol } from '../core.js';
+import { THREE, C, FLOOR, R, ROOF, OPEN, CH, addCol } from '../core.js';
 import { scene, perf, fakeMirrorMat } from '../scene.js';
 import { sphereGeo, bowlGeo, whiteGloss, leafMats, rbox } from '../materials.js';
 import { mergeStatic } from '../merge.js';
@@ -18,11 +18,14 @@ export const floorGloss = new THREE.Mesh(new THREE.CircleGeometry(R, 96), new TH
 }));
 floorGloss.rotation.x = -Math.PI / 2; floorGloss.position.y = FLOOR + 0.09; floorGloss.receiveShadow = true; floorGloss.userData.dyn = true; pav.add(floorGloss);
 
-// Murs de verre : ouverture vers le jardin (+z) et vers le couloir (-x)
+// Murs de verre : grande entrée vers le jardin (+z), une porte vers chaque côté du village
 const glassWallMat = new THREE.MeshPhysicalMaterial({ color: C(0xc8f0ff), transparent: true, opacity: 0.14, roughness: 0, metalness: 0.1, envMapIntensity: 2.2, side: THREE.DoubleSide, depthWrite: false });
 const sillMat = whiteGloss.clone(); sillMat.side = THREE.DoubleSide;
 const mullionGeo = new THREE.CylinderGeometry(0.12, 0.12, ROOF - FLOOR, 10);
-[[DOOR, Math.PI * 1.5 - SIDE], [Math.PI * 1.5 + SIDE, Math.PI * 2 - DOOR]].forEach(([a0, a1]) => {
+// Arcs de verre entre les ouvertures (angles ramenés dans [0, 2π), triés)
+const gaps = OPEN.map(o => ({ a: (o.a + Math.PI * 2) % (Math.PI * 2), h: o.h })).sort((p, q) => p.a - q.a);
+const arcs = gaps.map((g, i) => { const n = gaps[(i + 1) % gaps.length]; return [g.a + g.h, n.a - n.h + (i === gaps.length - 1 ? Math.PI * 2 : 0)]; });
+arcs.forEach(([a0, a1]) => {
   const g = new THREE.Mesh(new THREE.CylinderGeometry(R, R, ROOF - FLOOR, 64, 1, true, a0, a1 - a0), glassWallMat);
   g.position.y = (FLOOR + ROOF) / 2; pav.add(g);
   const s = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.05, R + 0.05, 0.5, 64, 1, true, a0, a1 - a0), sillMat);
@@ -33,8 +36,11 @@ const mullionGeo = new THREE.CylinderGeometry(0.12, 0.12, ROOF - FLOOR, 10);
     const m = new THREE.Mesh(mullionGeo, whiteGloss); m.position.set(Math.sin(a) * R, (FLOOR + ROOF) / 2, Math.cos(a) * R); m.castShadow = true; pav.add(m);
   }
 });
-const overDoor = new THREE.Mesh(new THREE.CylinderGeometry(R, R, ROOF - FLOOR - CH - 0.3, 12, 1, true, Math.PI * 1.5 - SIDE, SIDE * 2), glassWallMat);
-overDoor.position.y = (FLOOR + CH + 0.3 + ROOF) / 2; pav.add(overDoor);
+// Vitrage au-dessus des portes latérales (la grande entrée monte jusqu'au toit)
+gaps.filter(g => g.a !== 0).forEach(g => {
+  const o = new THREE.Mesh(new THREE.CylinderGeometry(R, R, ROOF - FLOOR - CH - 0.3, 12, 1, true, g.a - g.h, g.h * 2), glassWallMat);
+  o.position.y = (FLOOR + CH + 0.3 + ROOF) / 2; pav.add(o);
+});
 
 // Toit blanc avec puits de lumière organique
 export const kS = R / 18;

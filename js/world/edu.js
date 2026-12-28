@@ -1,5 +1,5 @@
 // Salle des écoles au bout du couloir nord : logos EPITA, Boston University et Hawaii Pacific University, avion du tour du monde, bibliothèque
-import { THREE, C, FLOOR, CH, RZ, HX, HW, EDU, addSeg, addCol, animators, regCull } from '../core.js';
+import { THREE, C, FLOOR, CH, CX1, EX, HW, EDU, addSeg, addCol, animators, regCull } from '../core.js';
 import { scene } from '../scene.js';
 import { sphereGeo, bowlGeo, whiteGloss, leafMats, flowerCols, canvasTex, rbox } from '../materials.js';
 import { box } from './common.js';
@@ -25,13 +25,13 @@ const navy = new THREE.MeshPhysicalMaterial({ color: C(0x0a2a66), roughness: 0.2
 const chrome = new THREE.MeshPhysicalMaterial({ color: C(0xe4eef6), metalness: 0.8, roughness: 0.12, clearcoat: 1 });
 
 // ---------- Coque ----------
-const T = 0.3, dA = HX - HW, dB = HX + HW;
+const T = 0.3, dA = EX - HW, dB = EX + HW;
 box(x1 - x0, 0.1, z1 - z0, floorMat, cx, FLOOR + 0.05, cz, S);
 box(x1 - x0 + T * 2, EH, T, whiteGloss, cx, FLOOR + EH / 2, z1 + T / 2, SC);
 [[x0 - T / 2], [x1 + T / 2]].forEach(([x]) => box(T, EH, z1 - z0, whiteGloss, x, FLOOR + EH / 2, cz, SC));
 box(dA - x0 + T, EH, T, whiteGloss, (x0 - T + dA) / 2, FLOOR + EH / 2, z0 - T / 2, SC);
 box(x1 + T - dB, EH, T, whiteGloss, (dB + x1 + T) / 2, FLOOR + EH / 2, z0 - T / 2, SC);
-box(HW * 2, EH - CH, T, whiteGloss, HX, FLOOR + CH + (EH - CH) / 2, z0 - T / 2, SC);
+box(HW * 2, EH - CH, T, whiteGloss, EX, FLOOR + CH + (EH - CH) / 2, z0 - T / 2, SC);
 box(x1 - x0 + T * 2, 0.4, z1 - z0 + T * 2, whiteGloss, cx, FLOOR + EH + 0.2, cz, SC);
 box(x1 - x0 - 0.1, EH - 0.1, 0.02, wallIn, cx, FLOOR + EH / 2, z1 - 0.02, S);
 [[x0 + 0.02], [x1 - 0.02]].forEach(([x]) => box(0.02, EH - 0.1, z1 - z0 - 0.1, wallIn, x, FLOOR + EH / 2, cz, S));
@@ -44,7 +44,7 @@ addSeg(x0, z0, dA, z0, top); addSeg(dB, z0, x1, z0, top);
 // ---------- Un logo par école sur le mur du fond, pupitre et faisceau de lumière ----------
 // Gauche → droite vue depuis l'entrée : EPITA, Boston University au centre, Hawaii Pacific University
 const beamMat = new THREE.MeshBasicMaterial({ color: C(0xbff4ff), transparent: true, opacity: 0.09, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-[[0, HX + 5.6], [1, HX], [2, HX - 5.6]].forEach(([i, x]) => {
+[[0, EX + 5.6], [1, EX], [2, EX - 5.6]].forEach(([i, x]) => {
   const s = CV.education[i], w = Math.min(3, 1.85 * s.logoAspect);
   logoBoard(s.logo, s.logoAspect, w, x, FLOOR + 2.9, z1 - 0.2, Math.PI);
   const lec = new THREE.Mesh(rbox(2.6, 1.0, 0.5, 0.1), whiteGloss); lec.position.set(x, FLOOR + 0.5, z1 - 0.7); lec.castShadow = true; room.add(lec);
@@ -91,7 +91,7 @@ const bk = new THREE.Group(); bk.position.set(x0 + 0.3, FLOOR, cz - 0.5); room.a
 addSeg(x0 + 0.6, cz - 3.6, x0 + 0.6, cz + 2.6, FLOOR + 3.3);
 
 // ---------- Bancs, plantes ----------
-[[HX + 2.2, cz + 0.6], [HX - 4.4, cz + 0.6]].forEach(([x, z]) => {
+[[EX + 2.2, cz + 0.6], [EX - 4.4, cz + 0.6]].forEach(([x, z]) => {
   const seat = new THREE.Mesh(rbox(2.4, 0.18, 0.7, 0.08), whiteGloss); seat.position.set(x, FLOOR + 0.5, z); seat.castShadow = true; room.add(seat);
   [-0.9, 0.9].forEach(o => box(0.12, 0.42, 0.55, whiteGloss, x + o, FLOOR + 0.21, z, S));
   addCol(x, z, 1.2, FLOOR + 0.6);
@@ -103,7 +103,7 @@ addSeg(x0 + 0.6, cz - 3.6, x0 + 0.6, cz + 2.6, FLOOR + 3.3);
 });
 
 // ---------- Toque qui flotte au-dessus d'un socle ----------
-const GX = HX - 5.5, GZ = z0 + 3.4;   // sur le côté, pour ne pas masquer le logo du milieu
+const GX = EX - 5.5, GZ = z0 + 3.4;   // sur le côté, pour ne pas masquer le logo du milieu
 const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 0.9, 24), whiteGloss); stand.position.set(GX, FLOOR + 0.45, GZ); room.add(stand);
 mergeStatic(room);
 
@@ -120,14 +120,19 @@ animators.push(t => {
 });
 addCol(GX, GZ, 0.6, FLOOR + 1.9);
 
-// ---------- Panneaux au-dessus des portes du salon ----------
+// ---------- Enseignes au-dessus des portes (Formation, Projets) ----------
 const doorSign = (txt, sub) => canvasTex(512, 128, g => {
   const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#5cf05a'); gr.addColorStop(0.5, '#18c23a'); gr.addColorStop(1, '#0a9a2c');
   g.fillStyle = gr; g.fillRect(0, 0, 512, 128); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(0, 0, 512, 56);
   g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '52px "Varela Round", "Segoe UI", sans-serif'; g.fillText(txt, 256, 66);
   g.font = '26px "Istok Web", "Segoe UI", sans-serif'; g.fillText(sub, 256, 108, 490);
 });
-[[RZ - 0.02, Math.PI, 'EDUCATION', 'EPITA · Boston University · Hawaii Pacific University'], [-RZ + 0.02, 0, '♪ AERO RIFFS', 'music store · live stage']].forEach(([z, ry, a, b]) => {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), new THREE.MeshBasicMaterial({ map: doorSign(a, b) }));
-  m.rotation.y = ry; m.position.set(HX, FLOOR + CH + 0.62, z); scene.add(m);
-});
+// Enseigne au-dessus de la porte, côté extérieur (face au sud)
+{
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), new THREE.MeshBasicMaterial({ map: doorSign('EDUCATION', 'EPITA · Boston University · Hawaii Pacific University') }));
+  m.rotation.y = Math.PI; m.position.set(EX, FLOOR + CH + 0.62, z0 - 0.32); scene.add(m);
+}
+{
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), new THREE.MeshBasicMaterial({ map: doorSign('PROJECTS', 'IQM QEC · Shor · Tiger compiler · 42sh') }));
+  m.rotation.y = Math.PI / 2; m.position.set(CX1 + 0.32, FLOOR + CH + 0.62, 0); scene.add(m);
+}

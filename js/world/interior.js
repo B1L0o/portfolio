@@ -1,5 +1,5 @@
-// Couloir des PC rétro et salon lumineux
-import { THREE, C, FLOOR, CZ, CX0, CX1, CH, RX1, RZ, RH, HX, HW, HALLS, WHALL, rects, addSeg, addCol, animators } from '../core.js';
+// Bâtiment des Projets : salon lumineux avec un PC rétro par projet
+import { THREE, C, FLOOR, CZ, CX1, CH, RX1, RZ, RH, PROJ, addSeg, addCol, animators } from '../core.js';
 import { scene } from '../scene.js';
 import { sphereGeo, bowlGeo, whiteGloss, glassMat, bubbleMat, rbox, rrShape } from '../materials.js';
 import { box } from './common.js';
@@ -181,7 +181,8 @@ function drawScreen(s, t) {
 }
 let lastDraw = -1;
 animators.push((t, dt, ctx) => {
-  if (ctx.focus.x > -18 || t - lastDraw < 0.1) return;   // seulement quand on est dans le couloir ou le salon
+  const f = ctx.focus;   // seulement près du bâtiment des Projets
+  if (f.x < PROJ.x0 - 12 || f.x > PROJ.x1 + 12 || Math.abs(f.z) > RZ + 12 || t - lastDraw < 0.1) return;
   lastDraw = t; for (const s of screens) drawScreen(s, t);
 });
 
@@ -223,64 +224,26 @@ function shag(cx, cz, rx, rz, n) {
   }
   interior.add(im);
 }
-// Même tapis, en long : couvre tout le sol d'un couloir (un peu en retrait des murs)
-function shagRun(x0, x1, z0, z1) {
-  const w = x1 - x0, d = z1 - z0, n = Math.round(w * d * 66);
-  const base = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ color: C(0x1894b8), roughness: 0.9 }));
-  base.rotation.x = -Math.PI / 2; base.position.set((x0 + x1) / 2, FLOOR + 0.115, (z0 + z1) / 2); interior.add(base);
-  const im = new THREE.InstancedMesh(shagGeo, new THREE.MeshStandardMaterial({ roughness: 0.85 }), n);
-  const o = new THREE.Object3D();
-  for (let i = 0; i < n; i++) {
-    o.position.set(x0 + 0.04 + Math.random() * (w - 0.08), FLOOR + 0.11, z0 + 0.04 + Math.random() * (d - 0.08));
-    o.rotation.set((Math.random() - .5) * 0.8, Math.random() * 6, (Math.random() - .5) * 0.8);
-    o.scale.set(1, 0.6 + Math.random() * 0.8, 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
-    im.setColorAt(i, shagCols[i % 4].clone().multiplyScalar(0.8 + Math.random() * 0.4));
-  }
-  interior.add(im);
-}
-
-// ---------- Couloir ----------
-export const cX = (CX0 + CX1) / 2;
-const cLen = CX0 - CX1;
-box(cLen, 0.1, CZ * 2, floorMat, cX, FLOOR + 0.05, 0, I);
-// Murs et plafond arrêtés au ras du mur du salon (sinon faces superposées qui scintillent dans les coins)
-box(cLen - 0.3, CH, 0.3, wallWhite, cX + 0.15, FLOOR + CH / 2, CZ + 0.15, I);
-box(cLen - 0.3, CH, 0.3, wallMint, cX + 0.15, FLOOR + CH / 2, -CZ - 0.15, I);
-box(cLen - 0.3, 0.3, CZ * 2 + 0.6, wallWhite, cX + 0.15, FLOOR + CH + 0.15, 0, I);
-[-1, 1].forEach(s => box(cLen, 0.05, 0.08, ledBlue, cX, FLOOR + 0.14, s * (CZ - 0.05), I));
-// Un PC par projet (ordre de CV.projects)
-export const DESK_X = [-30.5, -35.5, -40.5, -45.5], DESK_Z = CZ - 0.5;
-const DESK_KINDS = ['lattice', 'circuit', 'ast', 'shell'];
-DESK_X.forEach((x, i) => { retroPC(x, DESK_Z, Math.PI, i, DESK_KINDS[i]); addSeg(x - 1.3, CZ - 1.0, x + 1.3, CZ - 1.0, FLOOR + 2); });
-shagRun(CX1 + 0.15, CX0 - 0.35, -CZ + 0.1, CZ - 0.1);   // tout le couloir des projets
-[-1, 1].forEach(s => box(0.12, CH, 0.12, ledBlue, CX1 + 0.1, FLOOR + CH / 2, s * (CZ - 0.06), I));
-box(0.12, 0.12, CZ * 2, ledBlue, CX1 + 0.1, FLOOR + CH - 0.06, 0, I);
-addSeg(CX0, CZ, CX1, CZ, FLOOR + CH); addSeg(CX0, -CZ, CX1, -CZ, FLOOR + CH);
-
-// ---------- Salon ----------
+// ---------- Bâtiment des Projets ----------
 const rX = (CX1 + RX1) / 2, rLen = CX1 - RX1;
 box(rLen, 0.1, RZ * 2, floorMat, rX, FLOOR + 0.05, 0, I);
-// Mur du fond percé d'une porte vers le couloir ouest (salle des expériences)
-[-1, 1].forEach(s => box(0.3, RH, RZ + 0.3 - HW, wallWhite, RX1 - 0.15, FLOOR + RH / 2, s * (RZ + 0.3 + HW) / 2, I));
-box(0.3, RH - CH, HW * 2, wallWhite, RX1 - 0.15, FLOOR + CH + (RH - CH) / 2, 0, I);
-// Murs nord et sud percés d'une porte vers les couloirs
-const dA = HX - HW, dB = HX + HW;
-[-1, 1].forEach(s => {
-  box(dA - RX1, RH, 0.3, wallWhite, (RX1 + dA) / 2, FLOOR + RH / 2, s * (RZ + 0.15), I);
-  box(CX1 + 0.3 - dB, RH, 0.3, wallWhite, (dB + CX1 + 0.3) / 2, FLOOR + RH / 2, s * (RZ + 0.15), I);
-  box(HW * 2, RH - CH, 0.3, wallWhite, HX, FLOOR + CH + (RH - CH) / 2, s * (RZ + 0.15), I);
-});
+// Murs pleins, sauf la porte à l'est (face au lobby), linteau au-dessus
+box(0.3, RH, RZ * 2 + 0.6, wallWhite, RX1 - 0.15, FLOOR + RH / 2, 0, I);
+[-1, 1].forEach(s => box(rLen + 0.6, RH, 0.3, s > 0 ? wallWhite : wallMint, rX, FLOOR + RH / 2, s * (RZ + 0.15), I));
 [-1, 1].forEach(s => box(0.3, RH, RZ - CZ, wallWhite, CX1 + 0.15, FLOOR + RH / 2, s * (CZ + RZ) / 2, I));
 box(0.3, RH - CH, CZ * 2, wallWhite, CX1 + 0.15, FLOOR + CH + (RH - CH) / 2, 0, I);
 box(rLen + 0.6, 0.3, RZ * 2 + 0.6, wallWhite, rX, FLOOR + RH + 0.15, 0, I);
-[-1, 1].forEach(s => box(0.08, 0.05, RZ - HW, ledBlue, RX1 + 0.05, FLOOR + 0.14, s * (RZ + HW) / 2, I));
-[-1, 1].forEach(s => {
-  box(dA - RX1, 0.05, 0.08, ledBlue, (RX1 + dA) / 2, FLOOR + 0.14, s * (RZ - 0.05), I);
-  box(CX1 - dB, 0.05, 0.08, ledBlue, (dB + CX1) / 2, FLOOR + 0.14, s * (RZ - 0.05), I);
-  addSeg(RX1, s * RZ, dA, s * RZ); addSeg(dB, s * RZ, CX1, s * RZ);
-});
-addSeg(RX1, -RZ, RX1, -HW); addSeg(RX1, HW, RX1, RZ);
+// Encadrement lumineux de la porte et plinthes LED
+[-1, 1].forEach(s => box(0.12, CH, 0.12, ledBlue, CX1 + 0.32, FLOOR + CH / 2, s * (CZ - 0.06), I));
+box(0.12, 0.12, CZ * 2, ledBlue, CX1 + 0.32, FLOOR + CH - 0.06, 0, I);
+box(0.08, 0.05, RZ * 2, ledBlue, RX1 + 0.05, FLOOR + 0.14, 0, I);
+[-1, 1].forEach(s => box(rLen, 0.05, 0.08, ledBlue, rX, FLOOR + 0.14, s * (RZ - 0.05), I));
+addSeg(RX1, -RZ, RX1, RZ); addSeg(RX1, -RZ, CX1, -RZ); addSeg(RX1, RZ, CX1, RZ);
 addSeg(CX1, CZ, CX1, RZ); addSeg(CX1, -CZ, CX1, -RZ);
+// Un PC par projet (ordre de CV.projects), alignés contre le mur nord, écrans vers l'intérieur
+export const DESK_X = [-51, -55.5, -60, -64.5], DESK_Z = RZ - 0.6;
+const DESK_KINDS = ['lattice', 'circuit', 'ast', 'shell'];
+DESK_X.forEach((x, i) => { retroPC(x, DESK_Z, Math.PI, i, DESK_KINDS[i]); addSeg(x - 1.3, RZ - 1.1, x + 1.3, RZ - 1.1, FLOOR + 2); });
 const ceilRing = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.07, 8, 64), ledSky); ceilRing.rotation.x = Math.PI / 2; ceilRing.position.set(-59, FLOOR + RH - 0.06, 0); interior.add(ceilRing);
 for (let k = 0; k < 8; k++) {
   const a = k / 8 * Math.PI * 2, sp = new THREE.Mesh(new THREE.CircleGeometry(0.13, 16), ledSky);
@@ -321,32 +284,6 @@ addCol(-60, 0, 1.3, FLOOR + 0.8);
   const tr = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.08, 10, 32), whiteGloss); tr.rotation.x = Math.PI / 2; tr.position.set(-62.8, FLOOR + 0.6, z); interior.add(tr);
   addCol(-62.8, z, 0.6, FLOOR + 0.6);
 });
-
-// ---------- Couloirs vers le magasin de musique (sud) et la salle des écoles (nord) ----------
-HALLS.forEach(({ z0, z1 }, h) => {
-  const zc = (z0 + z1) / 2, len = z1 - z0;
-  box(HW * 2, 0.1, len, floorMat, HX, FLOOR + 0.05, zc, I);
-  // Murs et plafond arrêtés contre les murs des salles aux deux bouts (pas de faces superposées)
-  const w0 = z0 + (h ? 0.3 : 0.2), w1 = z1 - 0.3, wc = (w0 + w1) / 2, wl = w1 - w0;
-  box(0.3, CH, wl, h ? wallWhite : wallMint, HX - HW - 0.15, FLOOR + CH / 2, wc, I);
-  box(0.3, CH, wl, h ? wallMint : wallWhite, HX + HW + 0.15, FLOOR + CH / 2, wc, I);
-  box(HW * 2 + 0.6, 0.3, wl, wallWhite, HX, FLOOR + CH + 0.15, wc, I);
-  [-1, 1].forEach(s => box(0.08, 0.05, len, ledBlue, HX + s * (HW - 0.05), FLOOR + 0.14, zc, I));
-  addSeg(HX - HW, z0, HX - HW, z1, FLOOR + CH); addSeg(HX + HW, z0, HX + HW, z1, FLOOR + CH);
-  shagRun(HX - HW + 0.1, HX + HW - 0.1, z0 + 0.15, z1 - 0.15);
-});
-
-// Couloir ouest vers la salle des expériences (filmé de profil depuis -z : décor sur le mur +z)
-{
-  const w0 = WHALL.x0 + 0.3, w1 = WHALL.x1 - 0.3, wc = (w0 + w1) / 2, wl = w1 - w0, len = WHALL.x1 - WHALL.x0;
-  box(len, 0.1, HW * 2, floorMat, (WHALL.x0 + WHALL.x1) / 2, FLOOR + 0.05, 0, I);
-  box(wl, CH, 0.3, wallMint, wc, FLOOR + CH / 2, -HW - 0.15, I);
-  box(wl, CH, 0.3, wallWhite, wc, FLOOR + CH / 2, HW + 0.15, I);
-  box(wl, 0.3, HW * 2 + 0.6, wallWhite, wc, FLOOR + CH + 0.15, 0, I);
-  [-1, 1].forEach(s => box(len, 0.05, 0.08, ledBlue, (WHALL.x0 + WHALL.x1) / 2, FLOOR + 0.14, s * (HW - 0.05), I));
-  addSeg(WHALL.x0, -HW, WHALL.x1, -HW, FLOOR + CH); addSeg(WHALL.x0, HW, WHALL.x1, HW, FLOOR + CH);
-  shagRun(WHALL.x0 + 0.15, WHALL.x1 - 0.15, -HW + 0.1, HW - 0.1);
-}
 
 // Lustre de bulles
 const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.6, 4), chromeLite); wire.position.set(-59, FLOOR + RH - 0.3, 0); interior.add(wire);

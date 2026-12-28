@@ -1,5 +1,5 @@
 // Puits de lumière du pavillon, étendus au reste du bâtiment (hors magasin de musique et salle spatiale)
-import { THREE, C, FLOOR, CZ, CX0, CX1, CH, RX1, RZ, RH, HX, HALLS, WHALL, EDU } from '../core.js';
+import { THREE, C, FLOOR, CX1, RX1, RZ, RH, EDU } from '../core.js';
 import { scene, perf, fakeMirrorMat } from '../scene.js';
 import { canvasTex } from '../materials.js';
 
@@ -56,14 +56,9 @@ function skylight(cx, y, cz, rx, rz, ph) {
   const curve = new THREE.CatmullRomCurve3(inner.map(p => new THREE.Vector3(cx + p.x, y - 0.03, cz + p.y)), true);
   scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 160, 0.07, 8, true), rimMat));
 }
-// Couloir des projets : une rangée le long de x
-for (let x = CX0 - 3.5, k = 0; x > CX1 + 2; x -= 5, k++) skylight(x, FLOOR + CH, 0, 1.9, 1.5, k * 1.3);
-// Salon : un grand puits autour du lustre, et deux plus petits
+// Bâtiment des Projets : un grand puits autour du lustre, et deux plus petits
 skylight(-59, FLOOR + RH, 0, 2.0, 1.8, 0.6);
 skylight(RX1 + 4, FLOOR + RH, -5, 1.8, 1.4, 2.1);
 skylight(CX1 - 4.5, FLOOR + RH, 5.5, 1.6, 1.4, 3.3);
-// Couloirs nord, sud et ouest
-HALLS.forEach(({ z0, z1 }, h) => { for (let z = z0 + 3, k = 0; z < z1 - 2; z += 4.5, k++) skylight(HX, FLOOR + CH, z, 1.5, 1.6, k + h * 2); });
-for (let x = WHALL.x0 + 3, k = 0; x < WHALL.x1 - 2; x += 4.5, k++) skylight(x, FLOOR + CH, 0, 1.6, 1.5, k * 0.9 + 1);
 // Salle des écoles : un grand puits central
 skylight((EDU.x0 + EDU.x1) / 2, FLOOR + EDU.h, (EDU.z0 + EDU.z1) / 2 + 0.5, 5.2, 3.6, 1.1);

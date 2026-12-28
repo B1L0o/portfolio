@@ -1,5 +1,5 @@
 // Drone FPV : posé près de la guitare, vol à la première personne avec filtre analogique et parcours d'anneaux
-import { THREE, C, clamp, damp, wrap, FLOOR, ROOF, R, CH, CZ, CX0, CX1, RX1, RZ, RH, OPEN, H, LIMIT, G, PC, LAKE, ROOMS, LINTELS, addCol, segs, platforms, colliders } from './core.js';
+import { THREE, C, clamp, damp, wrap, FLOOR, ROOF, R, CH, OPEN, H, LIMIT, G, PC, LAKE, ROOMS, LINTELS, addCol, segs, platforms, colliders } from './core.js';
 import { scene, camera, renderer } from './scene.js';
 import { whiteGloss, rbox } from './materials.js';
 import { keys, input } from './input.js';
@@ -215,7 +215,7 @@ function slab(y0, y1) {
 }
 function collide() {
   const p = D.pos;
-  // Murs de verre du pavillon (on passe par la porte et l'entrée du couloir)
+  // Murs de verre du lobby (on passe par ses entrées)
   const r = Math.hypot(p.x, p.z), r0 = Math.hypot(D.prev.x, D.prev.z);
   if (p.y > FLOOR - 0.5 && p.y < ROOF + 1.2 && r > 1e-3 && (Math.abs(r - R) < DR || (r0 - R) * (r - R) < 0)) {
     const ang = Math.atan2(p.x, p.z);
@@ -224,10 +224,7 @@ function collide() {
   }
   // Toit du pavillon, sauf dans le puits de lumière
   if (Math.hypot(p.x, p.z) < R + 1.4 && !inPoly(p.x, p.z, ROOF_HOLE)) slab(ROOF - 0.05, ROOF + 1.55);
-  // Toits du couloir et du salon
-  if (p.x < CX0 && p.x > CX1 && Math.abs(p.z) < CZ + 0.3) slab(FLOOR + CH, FLOOR + CH + 0.3);
-  if (p.x < CX1 + 0.3 && p.x > RX1 - 0.3 && Math.abs(p.z) < RZ + 0.3) slab(FLOOR + RH, FLOOR + RH + 0.3);
-  // Couloirs nord et sud, magasin de musique, salle des écoles : toits, et murs pleins au-dessus des portes
+  // Bâtiments du village : toits, et murs pleins au-dessus des portes
   for (const q of ROOMS) if (p.x > q.x0 - 0.3 && p.x < q.x1 + 0.3 && p.z > q.z0 - 0.3 && p.z < q.z1 + 0.3) slab(FLOOR + q.h, FLOOR + q.h + 0.4);
   for (const l of LINTELS) {
     if (p.y < l.y0 - DR || p.y > l.y1) continue;

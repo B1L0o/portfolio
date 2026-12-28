@@ -1,5 +1,5 @@
 // Magasin de musique « Aero Riffs » : murs de guitares, amplis, petite scène avec la guitare jouable
-import { THREE, C, FLOOR, SHOP, TENNIS, HX, rects, regCull, addSeg as addSegW, addCol as addColW } from '../core.js';
+import { THREE, C, FLOOR, SHOP, rects, regCull, addSeg as addSegW, addCol as addColW } from '../core.js';
 import { scene } from '../scene.js';
 import { whiteGloss, glassMat, canvasTex, rbox, rrShape } from '../materials.js';
 import { box } from './common.js';
@@ -8,16 +8,16 @@ import { cards } from '../cards.js';
 import { mergeStatic } from '../merge.js';
 
 // Construit dans un repère local (entrée en x0, fond en x1), puis tourné pour que l'entrée donne
-// sur le couloir sud du salon : local (x, z) -> monde (HX + z - 30, SHOP.z1 - (x - 33))
+// vers le nord (le lobby) : local (x, z) -> monde (SX + z - 30, SHOP.z1 - (x - 33))
 const x0 = 33, x1 = 51, z0 = 20, z1 = 40, door = [27, 33], { h: SH, doorH } = SHOP;
-const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-const W = (x, z) => [HX + z - cz, SHOP.z1 - (x - x0)];
+const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, SX = (SHOP.x0 + SHOP.x1) / 2;
+const W = (x, z) => [SX + z - cz, SHOP.z1 - (x - x0)];
 const addSeg = (ax, az, bx, bz, top) => addSegW(...W(ax, az), ...W(bx, bz), top);
 const addCol = (x, z, r, top) => addColW(...W(x, z), r, top);
 const addRect = (q) => { const [ax, az] = W(q.x0, q.z0), [bx, bz] = W(q.x1, q.z1); rects.push({ x0: Math.min(ax, bx), x1: Math.max(ax, bx), z0: Math.min(az, bz), z1: Math.max(az, bz), top: q.top }); };
-const shop = new THREE.Group(); shop.rotation.y = Math.PI / 2; shop.position.set(HX - cz, 0, SHOP.z1 + x0); scene.add(shop);
+const shop = new THREE.Group(); shop.rotation.y = Math.PI / 2; shop.position.set(SX - cz, 0, SHOP.z1 + x0); scene.add(shop);
 const S = { parent: shop }, SC = { parent: shop, cast: true };
-regCull(shop, { box: { x0: SHOP.x0, x1: SHOP.x1, z0: TENNIS.z0, z1: SHOP.z1, m: 8 } });
+regCull(shop, { box: { ...SHOP, m: 8 } });
 
 const wallIn = new THREE.MeshPhysicalMaterial({ color: C(0xeaf8ff), roughness: 0.15, clearcoat: 1, emissive: C(0xe2f4ff), emissiveIntensity: 0.18 });
 const lime = new THREE.MeshPhysicalMaterial({ color: C(0x3ee81a), roughness: 0.1, clearcoat: 1, emissive: C(0x3ee81a), emissiveIntensity: 0.1 });
@@ -38,15 +38,11 @@ floor.rotation.x = -Math.PI / 2; floor.position.set(cx, FLOOR + 0.03, cz); shop.
 
 // ---------- Coque : murs blancs, façade vitrée, toit à auvent ----------
 const T = 0.3;
-// Mur du fond percé d'une porte vers la salle de tennis (z local 21.2 → 24.4)
-const BD = [21.2, 24.4];
-box(T, SH, BD[0] - z0 + T / 2, whiteGloss, x1, FLOOR + SH / 2, (z0 - T / 2 + BD[0]) / 2, SC);
-box(T, SH, z1 + T / 2 - BD[1], whiteGloss, x1, FLOOR + SH / 2, (BD[1] + z1 + T / 2) / 2, SC);
-box(T, SH - doorH, BD[1] - BD[0], whiteGloss, x1, FLOOR + doorH + (SH - doorH) / 2, (BD[0] + BD[1]) / 2, SC);
+// Mur du fond plein (le tennis a maintenant son propre bâtiment)
+box(T, SH, z1 - z0 + T, whiteGloss, x1, FLOOR + SH / 2, cz, SC);
 [z0, z1].forEach(z => box(x1 - x0 - T / 2, SH, T, whiteGloss, cx - T / 4, FLOOR + SH / 2, z, SC));   // s'arrête contre le mur du fond
 // Parois intérieures teintées (légèrement en retrait pour éviter le scintillement)
-box(0.02, SH - 0.1, BD[0] - z0 - T / 2, wallIn, x1 - T / 2 - 0.02, FLOOR + SH / 2, (z0 + T / 2 + BD[0]) / 2, S);
-box(0.02, SH - 0.1, z1 - T / 2 - BD[1], wallIn, x1 - T / 2 - 0.02, FLOOR + SH / 2, (BD[1] + z1 - T / 2) / 2, S);
+box(0.02, SH - 0.1, z1 - z0 - T, wallIn, x1 - T / 2 - 0.02, FLOOR + SH / 2, cz, S);
 [[z0, 1], [z1, -1]].forEach(([z, s]) => box(x1 - x0 - T, SH - 0.1, 0.02, wallIn, cx, FLOOR + SH / 2, z + s * (T / 2 + 0.02), S));
 // Façade : vitrines de part et d'autre de la porte, linteau plein au-dessus
 [[z0, door[0]], [door[1], z1]].forEach(([a, b]) => {
@@ -90,7 +86,7 @@ const mat = new THREE.Mesh(new THREE.ShapeGeometry(rrShape(2.4, 3.6, 0.4)), lime
 // Collisions : murs avec l'ouverture de la porte
 const top = FLOOR + SH + 0.3;
 addSeg(x0, z0, x0, door[0], top); addSeg(x0, door[1], x0, z1, top);
-addSeg(x1, z0, x1, BD[0], top); addSeg(x1, BD[1], x1, z1, top); addSeg(x0, z0, x1, z0, top); addSeg(x0, z1, x1, z1, top);
+addSeg(x1, z0, x1, z1, top); addSeg(x0, z0, x1, z0, top); addSeg(x0, z1, x1, z1, top);
 
 // ---------- Guitares électriques en gelée ----------
 const bodyCols = [0x19b6ff, 0x3ee81a, 0xff3fa8, 0xffd21e, 0xa64dff, 0xff7a1a, 0x00d0c0, 0xffffff, 0xff4040];
