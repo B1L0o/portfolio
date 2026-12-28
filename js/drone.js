@@ -319,7 +319,7 @@ export function updateDrone(dt, t, mv) {
   const yawIn = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
   const thrIn = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
   if (input.jump) D.vel.y += 4;   // bouton tactile
-  if (input.reset && !D.done) { respawn(); msg('RESET'); }
+  if (input.reset && !D.done) { resetRings(); respawn(); msg('RESTART'); }   // R : la course repart du début
   let ground;
   if (D.mode === 'easy') ground = flyEasy(dt, t, rollIn, pitchIn, yawIn, thrIn);
   else {
