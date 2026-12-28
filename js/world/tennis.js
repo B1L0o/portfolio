@@ -142,7 +142,7 @@ const msg = { text: '', t: 0 };
 const say = (text, secs = 1.2) => { msg.text = text; msg.t = secs; };
 function drawHud() {
   hud.innerHTML = `<span>Score <strong>${W.score}</strong></span><span>Best ${W.best}</span><span class="lives">${'●'.repeat(W.lives)}${'○'.repeat(3 - W.lives)}</span><span>Target ⌀ ${(W.tr * 2).toFixed(1)} m</span>` +
-    (W.over ? '<em>Game over · Space to play again</em>' : msg.t > 0 ? `<em>${msg.text}</em>` : '');
+    (W.over ? '<em>Game over</em>' : msg.t > 0 ? `<em>${msg.text}</em>` : '');
 }
 function newTarget() {
   W.tx = x0 + 1.2 + W.tr + Math.random() * (x1 - x0 - 2.4 - W.tr * 2);
@@ -236,7 +236,7 @@ export function updateTennis(dt, t, mv) {
     if (now !== before || big.hidden) { if (now > 0) { shout(String(now), '#ffffff', 0); tone([523], 'sine', 0.05, 0.15, 0.08); } else { shout('GO!', '#b6ff7a', 0.8); tone([784, 1047], 'triangle', 0.05, 0.25, 0.1); } }
     say('Aim at the target · hit when the ball reaches you', 0.2);
     W.p.set(P.pos.x + 0.5, FLOOR + 1.3, P.pos.z - 0.5); W.v.set(0, 0, 0);
-  } else if (W.over) { if (swing) reset(); }
+  } else if (W.over) { if ((W.overT -= dt) <= 0) { exitTennis(); return { moving: false, fast: false, speed: 0 }; } }   // partie perdue : on quitte l'activité
   else if (W.state === 'serve') {
     // Balle lancée en l'air devant le joueur, prête à être servie
     W.p.set(P.pos.x + 0.5, FLOOR + 1.3 + Math.abs(Math.sin(t * 3)) * 0.4, P.pos.z - 0.5); W.v.set(0, 0, 0);
@@ -276,7 +276,7 @@ export function updateTennis(dt, t, mv) {
       }
       else if (W.p.z > P.pos.z + 2.5 || W.p.z > z1 - 0.5) {
         W.lives--; shout('Missed! Swing when the ball reaches you', '#ff7a9a', 1.4); bloop(400, 150, 0.06, 0.3);
-        if (W.lives <= 0) { W.over = true; tone([523, 392, 330], 'sine', 0.12, 0.5, 0.08); shout(`Game over · ${W.score}`, '#ffffff', 2.5); }
+        if (W.lives <= 0) { W.over = true; W.overT = 2.5; tone([523, 392, 330], 'sine', 0.12, 0.5, 0.08); shout(`Game over · ${W.score}`, '#ffffff', 2.5); }
         W.state = 'serve';
       }
     }
