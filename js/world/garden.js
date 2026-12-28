@@ -1,5 +1,5 @@
 // Jardin : chemin, haies, massifs, bancs, papillons (le parcours de plateformes est dans parkour.js)
-import { THREE, C, FLOOR, G, R, rnd, wrap, addCol, animators, regCull } from '../core.js';
+import { THREE, C, FLOOR, G, R, H, rnd, wrap, addCol, platforms, animators, regCull } from '../core.js';
 import { scene } from '../scene.js';
 import { tinySphere, bowlGeo, whiteGloss, glassMat, leafMats, flowerCols, waterMat, rbox } from '../materials.js';
 import { droplet } from '../splash.js';
@@ -7,10 +7,14 @@ import { mergeStatic } from '../merge.js';
 
 const garden = new THREE.Group(); scene.add(garden); regCull(garden, { area: { x: G.x, z: G.z, r: 20 } });
 
-// Pas japonais depuis le pavillon
-const stoneGeo = new THREE.CylinderGeometry(0.8, 0.85, 0.12, 28);
+// Pas japonais depuis le pavillon : on marche dessus ; au-dessus du chenal, chaque pierre repose sur un pilier
+const stoneGeo = new THREE.CylinderGeometry(1.0, 1.05, 0.14, 28), postGeo = new THREE.CylinderGeometry(0.32, 0.38, 1, 16);
 for (let z = R + 1.5, i = 0; z < G.z - 15; z += 2.1, i++) {
-  const s = new THREE.Mesh(stoneGeo, whiteGloss); s.position.set(Math.sin(i * 1.7) * 0.5, FLOOR + 0.06, z); s.receiveShadow = true; garden.add(s);
+  const x = Math.sin(i * 1.7) * 0.4, top = FLOOR + 0.14;
+  const s = new THREE.Mesh(stoneGeo, whiteGloss); s.position.set(x, FLOOR + 0.07, z); s.receiveShadow = true; s.castShadow = true; garden.add(s);
+  platforms.push({ x, z, r: 1.15, top });
+  const g = H(x, z);
+  if (g < FLOOR - 0.2) { const p = new THREE.Mesh(postGeo, whiteGloss); p.scale.y = FLOOR - g; p.position.set(x, (FLOOR + g) / 2, z); garden.add(p); }
 }
 
 
