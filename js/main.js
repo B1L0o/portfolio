@@ -22,6 +22,7 @@ import './world/shop.js';
 import './world/edu.js';
 import './world/space.js';
 import './world/floors.js';
+import './world/portals.js';
 import { TOWER } from './world/aloha.js';
 import { isFlying, enterDrone, exitDrone, updateDrone, renderFPV, droneState, DRONE_SPOT } from './drone.js';
 import { updateSplash } from './splash.js';
