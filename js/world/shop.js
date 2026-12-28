@@ -56,12 +56,11 @@ box(0.02, SH - 0.1, z1 - T / 2 - BD[1], wallIn, x1 - T / 2 - 0.02, FLOOR + SH / 
 });
 [z0, door[0], door[1], z1].forEach(z => box(0.5, SH, 0.5, whiteGloss, x0, FLOOR + SH / 2, z, SC));
 box(0.4, SH - doorH, door[1] - door[0], whiteGloss, x0, FLOOR + (SH + doorH) / 2, cz, SC);
-box(x1 - x0 + 3, 0.4, z1 - z0 + 1, whiteGloss, cx - 1.5, FLOOR + SH + 0.2, cz, SC);
-box(0.5, 0.25, z1 - z0 + 1, lime, x0 - 3, FLOOR + SH + 0.15, cz, S);
+// (le toit est le grand toit arrondi commun au magasin et au tennis : voir rounding.js)
 // Rampes lumineuses au plafond
 for (let x = x0 + 2.5; x < x1 - 1; x += 3.2) box(0.35, 0.04, z1 - z0 - 4, lightMat, x, FLOOR + SH - 0.03, cz, S);
 
-// Enseigne en façade et médiator géant sur le toit
+// Enseigne en façade
 const logoTex = canvasTex(1024, 256, g => {
   g.clearRect(0, 0, 1024, 256);
   g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -72,18 +71,6 @@ const logoTex = canvasTex(1024, 256, g => {
 });
 const logoMat = new THREE.MeshBasicMaterial({ map: logoTex, transparent: true });
 const facade = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 1.35), logoMat); facade.rotation.y = -Math.PI / 2; facade.position.set(x0 - 0.22, FLOOR + SH - 0.75, cz); facade.renderOrder = 2; shop.add(facade);
-{
-  const pick = new THREE.Shape();
-  pick.moveTo(0, -1.6); pick.bezierCurveTo(0.6, -1.0, 1.5, 0.2, 1.4, 0.8); pick.bezierCurveTo(1.3, 1.4, -1.3, 1.4, -1.4, 0.8); pick.bezierCurveTo(-1.5, 0.2, -0.6, -1.0, 0, -1.6);
-  const pg = new THREE.ExtrudeGeometry(pick, { depth: 0.25, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 3, curveSegments: 16 });
-  pg.translate(0, 0, -0.125);
-  const pm = new THREE.Mesh(pg, new THREE.MeshPhysicalMaterial({ color: C(0x19b6ff), roughness: 0.08, clearcoat: 1, emissive: C(0x19b6ff), emissiveIntensity: 0.15 }));
-  pm.position.set(x0 + 3, FLOOR + SH + 2.2, cz); pm.rotation.y = -Math.PI / 2; pm.castShadow = true; shop.add(pm);
-  const note = canvasTex(256, 256, g => { g.clearRect(0, 0, 256, 256); g.fillStyle = '#fff'; g.font = '200px "Segoe UI Symbol", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♫', 128, 136); });
-  const nm = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), new THREE.MeshBasicMaterial({ map: note, transparent: true }));
-  nm.position.set(x0 + 3 - 0.24, FLOOR + SH + 2.3, cz); nm.rotation.y = -Math.PI / 2; nm.renderOrder = 2; shop.add(nm);
-  box(0.12, 0.8, 0.12, whiteGloss, x0 + 3, FLOOR + SH + 0.5, cz, S);
-}
 // Paillasson d'entrée
 const mat = new THREE.Mesh(new THREE.ShapeGeometry(rrShape(2.4, 3.6, 0.4)), lime); mat.rotation.x = -Math.PI / 2; mat.position.set(x0 - 1.6, FLOOR + 0.04, cz); shop.add(mat);
 

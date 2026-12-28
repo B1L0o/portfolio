@@ -1,9 +1,8 @@
 // Cabines de téléportation : une dans le pavillon, une sur l'île de Hawaï. Leur porte est un voile bleu magique ;
-// on entre dans la cabine (ou F devant) et on ressort de l'autre.
+// on entre dans la cabine et on ressort de l'autre.
 import { THREE, C, H, addSeg, animators } from '../core.js';
 import { scene, camera } from '../scene.js';
 import { whiteGloss, rbox, canvasTex } from '../materials.js';
-import { addPOI } from '../interact.js';
 import { P } from '../player.js';
 import { rig, snapCamera } from '../camera.js';
 import { isRiding } from '../board.js';
@@ -38,10 +37,12 @@ const veilFrag = /* glsl */`
 // ---------- Cabine : coque blanche arrondie, liserés cyan, enseigne ; ouverture vers +z local ----------
 const W = 2.0, D = 1.8, HT = 3.0;
 const trim = new THREE.MeshBasicMaterial({ color: C(0x5cf0ff) });
-const signTex = canvasTex(512, 128, g => {
-  const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#46dcff'); gr.addColorStop(1, '#0058d0');
-  g.fillStyle = gr; g.fillRect(0, 0, 512, 128); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(0, 0, 512, 54);
-  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '64px "Varela Round", "Segoe UI", sans-serif'; g.fillText('✦ TELEPORT ✦', 256, 68);
+// Enseigne : « TELEPORT » et la destination
+const signTex = dest => canvasTex(512, 160, g => {
+  const gr = g.createLinearGradient(0, 0, 0, 160); gr.addColorStop(0, '#46dcff'); gr.addColorStop(1, '#0058d0');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 160); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(0, 0, 512, 66);
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '60px "Varela Round", "Segoe UI", sans-serif'; g.fillText('✦ TELEPORT ✦', 256, 58);
+  g.fillStyle = '#c8ffd0'; g.font = '38px "Varela Round", "Segoe UI", sans-serif'; g.fillText(`→ ${dest}`, 256, 124);
 });
 const booths = [];
 function booth(x, z, face, label) {
@@ -54,7 +55,7 @@ function booth(x, z, face, label) {
   const roof = add(new THREE.Mesh(rbox(W + 0.5, D + 0.5, 0.3, 0.2), whiteGloss), 0, 0.2 + HT + 0.15, 0); roof.rotation.x = -Math.PI / 2;
   [[0, 0.24, D / 2 + 0.02, W, 0.06, 0.06], [0, 0.2 + HT - 0.05, D / 2 + 0.02, W, 0.08, 0.08]].forEach(([px, py, pz, w, h, d]) => add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), trim), px, py, pz));
   [-1, 1].forEach(s => add(new THREE.Mesh(new THREE.BoxGeometry(0.08, HT, 0.08), trim), s * (W / 2 - 0.02), 0.2 + HT / 2, D / 2 + 0.02));
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.48), new THREE.MeshBasicMaterial({ map: signTex })); sign.position.set(0, 0.2 + HT + 0.6, D / 2 + 0.1); g.add(sign);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.6), new THREE.MeshBasicMaterial({ map: signTex(label) })); sign.position.set(0, 0.2 + HT + 0.6, D / 2 + 0.1); g.add(sign);
   // Voile bleu dans l'ouverture, et un second au fond pour cacher l'intérieur
   const uniforms = { t: { value: 0 }, fade: { value: 1 }, aspect: { value: (W - 0.2) / (HT - 0.2) } };
   const mat = new THREE.ShaderMaterial({ uniforms, vertexShader: veilVert, fragmentShader: veilFrag, transparent: true, depthWrite: false, side: THREE.DoubleSide });
@@ -67,18 +68,16 @@ function booth(x, z, face, label) {
   addSeg(...wpt(-W / 2, -D / 2), ...wpt(-W / 2, D / 2), top);
   addSeg(...wpt(W / 2, -D / 2), ...wpt(W / 2, D / 2), top);
   const b = { x, y, z, face, uniforms, veil, label, out: wpt(0, D / 2 + 2.2) };
-  const [lx, lz] = wpt(0, D / 2 + 0.6);
-  addPOI({ x: b.out[0], y, z: b.out[1], r: 1.8, label, labelPos: [lx, y + HT + 1.6, lz], size: 1.7, facing: face, open: () => { go(b); return null; } });
   booths.push(b);
   return b;
 }
 
 // Pavillon : côté est, ouverture tournée vers le centre ; Hawaï : à côté du point d'arrivée, face à la plage
-const lobby = booth(17, -3, Math.atan2(-17, 3), 'Teleport → Hawaii');
+const lobby = booth(17, -3, Math.atan2(-17, 3), 'Hawaii');
 const HI = [TOWER.x + Math.sin(TOWER.face) * 11 + Math.cos(TOWER.face) * 14, TOWER.z + Math.cos(TOWER.face) * 11 - Math.sin(TOWER.face) * 14];
 const HI_DIR = Math.atan2(TOWER.x - HI[0], TOWER.z - HI[1]);
 const hx = HI[0] + Math.cos(HI_DIR) * 6, hz = HI[1] - Math.sin(HI_DIR) * 6;   // 6 m sur le côté de l'arrivée
-const hawaii = booth(hx, hz, Math.atan2(HI[0] - hx, HI[1] - hz), 'Teleport → Lobby');
+const hawaii = booth(hx, hz, Math.atan2(HI[0] - hx, HI[1] - hz), 'Lobby');
 lobby.to = hawaii; hawaii.to = lobby;
 
 // ---------- Téléportation : éclair bleu, bulles, et on ressort devant l'autre cabine ----------
