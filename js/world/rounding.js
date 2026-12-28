@@ -39,7 +39,7 @@ HALLS.forEach(q => pillow(HX - HW - 0.15, HX + HW + 0.15, q.z0, q.z1, cy, 1.2));
 pillow(WHALL.x0, WHALL.x1, -HW - 0.15, HW + 0.15, cy, 1.2);
 // Salles
 room(EDU, EDU.h);
-room(EXP, EXP.h);
+room(EXP, EXP.h, []);   // pas de colonnes dans la station spatiale
 room({ x0: SHOP.x0, x1: SHOP.x1, z0: TENNIS.z0, z1: SHOP.z1 }, SHOP.h);   // magasin et tennis sous un même toit
 
 mergeStatic(g);

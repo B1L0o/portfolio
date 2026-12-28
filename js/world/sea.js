@@ -69,10 +69,11 @@ const mat = new THREE.ShaderMaterial({
       col = mix(col, vec3(1.0), max(edge, bands * 0.85));
       // Reflets qui scintillent
       vec2 c = floor(wp * 0.6); float h = hash(c);
-      float star = step(mix(0.975, 0.9, lagoon), h) * smoothstep(0.55, 1.0, sin(t * mix(2.6, 4.0, lagoon) + h * 60.0)) * (1.0 - smoothstep(0.05, 0.16, length(fract(wp * 0.6) - 0.5)));
-      // Éclats en croix dans le lagon, qui s'allument et s'éteignent
+      float deep = smoothstep(0.4, 1.0, d) * (1.0 - lagoon);   // le grand bleu scintille aussi
+      float star = step(mix(mix(0.975, 0.94, deep), 0.9, lagoon), h) * smoothstep(0.55, 1.0, sin(t * mix(2.6, 4.0, lagoon) + h * 60.0)) * (1.0 - smoothstep(0.05, 0.16, length(fract(wp * 0.6) - 0.5)));
+      // Éclats en croix dans le lagon et au large, qui s'allument et s'éteignent
       vec2 f = fract(wp * 0.35) - 0.5; float h2 = hash(floor(wp * 0.35) + 3.1);
-      float cross = lagoon * step(0.86, h2) * smoothstep(0.7, 1.0, sin(t * 3.3 + h2 * 40.0)) * max(1.0 - smoothstep(0.0, 0.03, abs(f.x)) , 1.0 - smoothstep(0.0, 0.03, abs(f.y))) * (1.0 - smoothstep(0.08, 0.35, length(f)));
+      float cross = max(lagoon, deep * 0.8) * step(mix(0.86, 0.9, deep), h2) * smoothstep(0.7, 1.0, sin(t * 3.3 + h2 * 40.0)) * max(1.0 - smoothstep(0.0, 0.03, abs(f.x)) , 1.0 - smoothstep(0.0, 0.03, abs(f.y))) * (1.0 - smoothstep(0.08, 0.35, length(f)));
       col += star * 0.9 + cross;
       // Vers l'horizon, l'eau prend la couleur du ciel
       float fr = pow(1.0 - abs(normalize(vView).y), 4.0);

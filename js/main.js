@@ -128,6 +128,7 @@ function frame() {
   // Vol en drone FPV : on quitte avec F ou Échap
   const flying = isFlying();
   if (flying && (input.mount || input.escape)) { exitDrone(rig.fov); input.mount = input.escape = false; }
+  else if (flying && droneState.doneT > 4.5) exitDrone(rig.fov);   // course finie : on se pose tout seul après quelques secondes
   const riffing = isRiffing();
   if (riffing && input.escape) { exitRiff(); input.escape = false; }
   const tennis = isTennis();

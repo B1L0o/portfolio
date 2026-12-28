@@ -98,10 +98,10 @@ const arrowOffset = new THREE.Vector3(0, -1.05, -3.0);
 // ---------- Filtre analogique (rendu dans une texture puis passe plein écran) ----------
 const rt = new THREE.WebGLRenderTarget(1, 1); rt.texture.encoding = THREE.sRGBEncoding;
 const fx = new THREE.ShaderMaterial({
-  uniforms: { tDiffuse: { value: rt.texture }, time: { value: 0 }, noise: { value: 0 }, res: { value: new THREE.Vector2(1, 1) } },
+  uniforms: { tDiffuse: { value: rt.texture }, time: { value: 0 }, noise: { value: 0 }, crash: { value: 0 }, res: { value: new THREE.Vector2(1, 1) } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform float time; uniform float noise; uniform vec2 res; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform float time; uniform float noise; uniform float crash; uniform vec2 res; varying vec2 vUv;
     float rand(vec2 c){ return fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453); }
     void main(){
       vec2 c = vUv - .5; float r2 = dot(c, c);
@@ -121,6 +121,9 @@ const fx = new THREE.ShaderMaterial({
       col *= smoothstep(.9, .25, length(c));                                // vignette
       col *= 1. - roll * .35;
       if (uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.) col = vec3(0.);
+      // Crash : image perdue, neige et bandes qui défilent
+      float snow = rand(floor(vUv * res / 2.) + floor(time * 40.) * 7.13);
+      col = mix(col, vec3(snow) * (.75 + .25 * sin(vUv.y * 30. + time * 50.)), crash);
       gl_FragColor = vec4(col, 1.);
     }`,
   depthTest: false, depthWrite: false
@@ -130,15 +133,20 @@ const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), fx); quad.frustumCull
 const bufSize = new THREE.Vector2();
 
 // ---------- État du vol ----------
-const D = { pos: new THREE.Vector3(), prev: new THREE.Vector3(), vel: new THREE.Vector3(), q: new THREE.Quaternion(), rate: new THREE.Vector3(), thr: 1, yaw: 0, tp: 0, tr: 0, mode: 'easy', fx: true, flying: false, next: 0, time: 0, done: false, best: null, msgT: 0, noise: 0 };
+const D = { pos: new THREE.Vector3(), prev: new THREE.Vector3(), vel: new THREE.Vector3(), q: new THREE.Quaternion(), rate: new THREE.Vector3(), thr: 1, yaw: 0, tp: 0, tr: 0, mode: 'easy', fx: false, flying: false, crashT: 0, doneT: 0, next: 0, time: 0, done: false, best: null, msgT: 0, noise: 0 };
 const SPAWN = new THREE.Vector3(0, ROOF + 6, 12);
 const $ = id => document.getElementById(id);
 export const isFlying = () => D.flying;
 export const droneState = D;
 
 function msg(text, dur = 1.6) { $('osdMsg').textContent = text; D.msgT = dur; }
+// Crash : écran brouillé un instant, puis la course reprend du début
+function crash() {
+  if (D.crashT > 0 || D.done) return;
+  D.crashT = 1.3; msg('SIGNAL LOST', 1.3); bloop(500, 90, 0.12, 0.5);
+}
 function resetRings() {
-  D.next = 0; D.time = 0; D.done = false;
+  D.next = 0; D.time = 0; D.done = false; D.doneT = 0;
   rings.forEach((r, i) => { r.m.visible = true; r.m.material = i === 0 ? ringNext : ringTodo; r.m.scale.setScalar(r.s); });
   halo.visible = arrow.visible = true;
 }
@@ -217,7 +225,7 @@ function bump(nx, ny, nz, pen) {
   D.pos.x += nx * pen; D.pos.y += ny * pen; D.pos.z += nz * pen;
   const vn = D.vel.x * nx + D.vel.y * ny + D.vel.z * nz;
   if (vn >= 0) return;
-  if (vn < -10) { msg('CRASH · R TO RESET', 2); bubbleBurst(D.pos.x, D.pos.y, D.pos.z, 12, 3, 1, 0.16, 0.9); }
+  if (vn < -10) { crash(); bubbleBurst(D.pos.x, D.pos.y, D.pos.z, 12, 3, 1, 0.16, 0.9); }
   D.vel.x -= 1.3 * vn * nx; D.vel.y -= 1.3 * vn * ny; D.vel.z -= 1.3 * vn * nz;
   D.vel.multiplyScalar(0.8);
 }
@@ -298,6 +306,12 @@ function flyEasy(dt, t, stickR, stickF, yawIn, thrIn) {
 }
 
 export function updateDrone(dt, t, mv) {
+  if (D.crashT > 0) {   // image perdue : on attend, puis retour au départ de la course
+    D.crashT -= dt;
+    if (D.crashT <= 0) { resetRings(); respawn(); msg('RESTART'); }
+    return 0;
+  }
+  if (D.done) D.doneT += dt;
   // « Mode 2 » : W/S gaz, A/D lacet (manche gauche) ; flèches haut/bas tangage, gauche/droite roulis (manche droit)
   const joy = input.joy;
   const pitchIn = clamp((keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0) + joy.y, -1, 1);
@@ -332,7 +346,7 @@ export function updateDrone(dt, t, mv) {
   // Sol : on se pose (ou on s'écrase) puis le drone se remet à plat pour redécoller
   ground = Math.max(H(D.pos.x, D.pos.z), 0);
   if (D.pos.y < ground + 0.3) {
-    if (D.vel.y < -11) { msg('CRASH · R TO RESET', 2); bubbleBurst(D.pos.x, ground + 0.3, D.pos.z, 14, 3, 1.5, 0.18, 1); }
+    if (D.vel.y < -11) { crash(); bubbleBurst(D.pos.x, ground + 0.3, D.pos.z, 14, 3, 1.5, 0.18, 1); }
     D.pos.y = ground + 0.3; D.vel.y = Math.max(D.vel.y, 0); D.vel.x *= 0.85; D.vel.z *= 0.85;
     fwd.set(0, 0, -1).applyQuaternion(D.q);
     level.setFromAxisAngle(UP, Math.atan2(-fwd.x, -fwd.z));
@@ -403,11 +417,12 @@ export function updateDrone(dt, t, mv) {
 export function renderFPV(t) {
   renderer.getDrawingBufferSize(bufSize);
   if (rt.width !== bufSize.x || rt.height !== bufSize.y) { rt.setSize(bufSize.x, bufSize.y); fx.uniforms.res.value.copy(bufSize); }
-  if (!D.fx) { renderer.render(scene, camera); return; }   // filtre analogique désactivé
+  const lost = clamp(D.crashT / 0.3, 0, 1);   // brouillage du crash (aussi sans le filtre analogique)
+  if (!D.fx && !lost) { renderer.render(scene, camera); return; }   // filtre analogique désactivé
   renderer.setRenderTarget(rt);
   renderer.render(scene, camera);
   renderer.setRenderTarget(null);
-  fx.uniforms.time.value = t; fx.uniforms.noise.value = D.noise;
+  fx.uniforms.time.value = t; fx.uniforms.noise.value = D.fx ? D.noise : 0; fx.uniforms.crash.value = lost;
   renderer.render(fxScene, fxCam);
 }
 
