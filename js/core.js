@@ -15,7 +15,6 @@ export const FLOOR = 2.4, LIMIT = 165;
 export const LAKE = { x: 95, z: -60, r: 42 };
 export const G = { x: 0, z: 62 };     // jardin
 export const PC = { x: -64, z: 46 };  // ancien emplacement des plateformes (repère du parcours du drone)
-export const FOUNTAIN = { x: 34, z: -34 };   // grande fontaine, au sud-est du pavillon
 // Pavillon
 export const R = 28, ROOF = FLOOR + 9, DOOR = 0.22, SIDE = 0.11;
 export const OPEN = [{ a: 0, h: DOOR }, { a: -Math.PI / 2, h: SIDE }];
@@ -51,11 +50,17 @@ export function H(x, z) {
   if (ld < LAKE.r) { const t = 1 - ld / LAKE.r; y -= 10 * t * t * (3 - 2 * t); }
   const d = Math.hypot(x, z);
   if (d > 140) y += (d - 140) * 0.45 + Math.sin(x * 0.08) * Math.cos(z * 0.07) * (d - 140) * 0.15;
-  const bd = Math.hypot(Math.max(RX1 - 6 - x, 0, x + 22), Math.max(Math.abs(z) - RZ - 4, 0));
-  let w = Math.max(1 - ss(d, 40, 54), 1 - ss(Math.hypot(x - G.x, z - G.z), 20, 32), 1 - ss(bd, 0, 12));
-  w = Math.max(w, 1 - ss(Math.hypot(x - FOUNTAIN.x, z - FOUNTAIN.z), 12, 22));   // terrain plat autour de la fontaine
-  for (const q of ROOMS) w = Math.max(w, 1 - ss(Math.hypot(Math.max(q.x0 - 4 - x, 0, x - q.x1 - 4), Math.max(q.z0 - 4 - z, 0, z - q.z1 - 4)), 0, 12));
-  return y * (1 - w) + FLOOR * w;
+  const bd = Math.hypot(Math.max(RX1 - 6 - x, 0, x + 22), Math.max(Math.abs(z) - RZ - 4, 0)), gd = Math.hypot(x - G.x, z - G.z);
+  let w = Math.max(1 - ss(d, 40, 54), 1 - ss(gd, 20, 32), 1 - ss(bd, 0, 12)), rd = Infinity;
+  for (const q of ROOMS) {
+    const qd = Math.hypot(Math.max(q.x0 - 4 - x, 0, x - q.x1 - 4), Math.max(q.z0 - 4 - z, 0, z - q.z1 - 4));
+    w = Math.max(w, 1 - ss(qd, 0, 12)); rd = Math.min(rd, qd);
+  }
+  const land = y * (1 - w) + FLOOR * w;
+  // La plaine est sous la mer : restent émergés le bâtiment et le jardin, Hawaï (lagon, plage, tour) et les montagnes au loin
+  const keep = Math.max(1 - ss(d, 32, 40), 1 - ss(gd, 22, 30), 1 - ss(bd, 3, 10), 1 - ss(rd, 3, 10), 1 - ss(ld, LAKE.r + 17, LAKE.r + 26), ss(d, 140, 160));
+  const seabed = -3.4 + 0.7 * Math.sin(x * 0.05) * Math.cos(z * 0.06);
+  return seabed + (land - seabed) * keep;
 }
 
 // Registres remplis par les modules du monde
