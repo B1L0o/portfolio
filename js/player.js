@@ -1,12 +1,13 @@
 // Lumo : bonhomme en gelée vert-citron, déplacements à pied
 import { THREE, wrap, ease, clamp, damp, FLOOR, floorAt, resolve, zoneAt } from './core.js';
 import { scene, camera } from './scene.js';
-import { sphereGeo, shine, whiteGloss } from './materials.js';
+import { sphereGeo, shine } from './materials.js';
 import { spawnBubble, bubbleBurst } from './bubbles.js';
 import { ripple } from './splash.js';
 import { bloop } from './audio.js';
 import { input } from './input.js';
 import { tint, layered } from './jelly.js';
+import { addGear } from './gear.js';
 
 // ---------- Modèle ----------
 // Gelée verte qui vire au jaune vers le bas, cœur citron, contour bleu
@@ -38,22 +39,8 @@ function limb(x, y, sx, sy) {
   layered(armGeo, pivot, [0, -sy * 0.7, 0], [sx, sy, sx], { core: false }); return pivot;
 }
 const armL = limb(-0.6, 0.8, 0.15, 0.3), armR = limb(0.6, 0.8, 0.15, 0.3);
-// ---------- Casquette à l'envers et lunettes de soleil Aero ----------
-{
-  const capMat = new THREE.MeshPhysicalMaterial({ color: 0x1a8cff, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, emissive: 0x0a4cc0, emissiveIntensity: 0.15 });
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.56, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), capMat);
-  dome.scale.set(1, 0.72, 1); dome.position.y = 0.1; dome.rotation.x = -0.12; head.add(dome);
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.035, 10, 40), whiteGloss); band.rotation.x = Math.PI / 2 - 0.12; band.position.y = 0.11; head.add(band);
-  const brim = new THREE.Mesh(sphereGeo, capMat); brim.scale.set(0.34, 0.035, 0.3); brim.rotation.x = 0.18; brim.position.set(0, 0.1, -0.6); head.add(brim);   // visière plate, vers l'arrière
-  const btn = new THREE.Mesh(sphereGeo, whiteGloss); btn.scale.setScalar(0.06); btn.position.set(0, 0.5, -0.05); head.add(btn);
-  const lensMat = new THREE.MeshPhysicalMaterial({ color: 0x19c8ff, metalness: 0.6, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, opacity: 0.88, envMapIntensity: 2.2, emissive: 0x0a5cc0, emissiveIntensity: 0.25 });
-  [-1, 1].forEach(sd => {
-    const lens = new THREE.Mesh(sphereGeo, lensMat); lens.scale.set(0.19, 0.12, 0.05); lens.position.set(sd * 0.19, 0.02, 0.47); lens.rotation.y = sd * 0.35; head.add(lens);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(1, 0.12, 8, 32), whiteGloss); rim.scale.set(0.19, 0.12, 0.12); rim.position.copy(lens.position); rim.rotation.y = sd * 0.35; head.add(rim);
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.42), whiteGloss); arm.position.set(sd * 0.47, 0.04, 0.22); arm.rotation.y = sd * 0.25; head.add(arm);
-  });
-  const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.03, 0.03), whiteGloss); bridge.position.set(0, 0.05, 0.52); head.add(bridge);
-}
+// Casquette trucker à l'envers et lunettes de soleil enveloppantes (voir gear.js)
+addGear(head);
 scene.add(lumo);
 
 // Bras en première personne : suivent la caméra, se balancent en marchant (plus fort en courant)
