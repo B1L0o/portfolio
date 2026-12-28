@@ -51,7 +51,22 @@ function clearSpot(p) {
   for (let k = 0; k < 40 && platforms.some(q => Math.hypot(p.x - q.x, p.z - q.z) < q.r + 3.4 && Math.abs(p.y - q.top) < 3.4); k++) p.y += 1.5;
   return p;
 }
-const COURSE = BASE.flatMap((p, i) => i ? [clearSpot(BASE[i - 1].clone().lerp(p, 0.5)), p] : [p]);
+const OUT = BASE.flatMap((p, i) => i ? [clearSpot(BASE[i - 1].clone().lerp(p, 0.5)), p] : [p]);
+// Suite à l'intérieur : on plonge par le puits de lumière du pavillon, puis on passe par chaque salle par les portes,
+// jusqu'au court de tennis. Anneaux plus petits (s = échelle) pour passer les portes sans toucher les murs.
+const IN = [
+  [1.5, ROOF + 3, -3.1, 0.9], [1.5, FLOOR + 3.5, -3.1, 0.9],        // puits de lumière, puis sous le toit
+  [-22, FLOOR + 2.1, 0, 0.5], [-38, FLOOR + 2.1, 0, 0.5],             // porte du couloir, couloir des projets
+  [-50, FLOOR + 2.5, 0, 0.5], [-52.5, FLOOR + 2.1, 16, 0.5],          // salon, couloir nord
+  [-52.5, FLOOR + 2.0, 30, 0.5],                                       // salle des écoles
+  [-52.5, FLOOR + 2.5, -4, 0.5], [-74, FLOOR + 2.1, 0, 0.5],          // retour au salon, couloir ouest
+  [-90, FLOOR + 2.1, 0, 0.5],                                          // salle des expériences
+  [-56, FLOOR + 2.5, 2, 0.5], [-52.5, FLOOR + 2.1, -16, 0.5],         // salon, couloir sud
+  [-53, FLOOR + 2.2, -31, 0.5], [-59.7, FLOOR + 2.0, -40, 0.5],       // magasin, porte du tennis
+  [-52.5, FLOOR + 1.6, -58, 0.5]                                       // arrivée sur le court
+];
+const COURSE = [...OUT, ...IN.map(([x, y, z]) => new THREE.Vector3(x, y, z))];
+const SCALE = [...OUT.map(() => 1), ...IN.map(q => q[3])];
 const RING_R = 2.8;
 const ringGeo = new THREE.TorusGeometry(RING_R, 0.3, 12, 48), haloGeo = new THREE.TorusGeometry(RING_R, 0.75, 10, 48);
 const ringNext = new THREE.MeshBasicMaterial({ color: 0xc8ff00, fog: false });
@@ -61,7 +76,7 @@ const Z = new THREE.Vector3(0, 0, 1);
 const rings = COURSE.map((p, i) => {
   const n = (i < COURSE.length - 1 ? COURSE[i + 1].clone().sub(p) : p.clone().sub(COURSE[i - 1])).normalize();
   const m = new THREE.Mesh(ringGeo, ringTodo); m.position.copy(p); m.quaternion.setFromUnitVectors(Z, n); m.visible = false; scene.add(m);
-  return { m, p, n };
+  return { m, p, n, s: SCALE[i] };
 });
 const halo = new THREE.Mesh(haloGeo, haloMat); halo.visible = false; scene.add(halo);
 
@@ -124,7 +139,7 @@ export const droneState = D;
 function msg(text, dur = 1.6) { $('osdMsg').textContent = text; D.msgT = dur; }
 function resetRings() {
   D.next = 0; D.time = 0; D.done = false;
-  rings.forEach((r, i) => { r.m.visible = true; r.m.material = i === 0 ? ringNext : ringTodo; r.m.scale.setScalar(1); });
+  rings.forEach((r, i) => { r.m.visible = true; r.m.material = i === 0 ? ringNext : ringTodo; r.m.scale.setScalar(r.s); });
   halo.visible = arrow.visible = true;
 }
 
@@ -340,7 +355,7 @@ export function updateDrone(dt, t, mv) {
     const r = rings[D.next];
     rel.copy(D.pos).sub(r.p); relPrev.copy(D.prev).sub(r.p);
     const s0 = relPrev.dot(r.n), s1 = rel.dot(r.n);
-    if (s0 * s1 <= 0 && s0 !== s1 && rel.addScaledVector(r.n, -s1).length() < RING_R) {
+    if (s0 * s1 <= 0 && s0 !== s1 && rel.addScaledVector(r.n, -s1).length() < RING_R * r.s) {
       r.m.visible = false;
       bubbleBurst(r.p.x, r.p.y, r.p.z, 18, 4, 2, 0.2, 1.2);
       D.next++;
@@ -355,8 +370,8 @@ export function updateDrone(dt, t, mv) {
     }
     if (!D.done) {
       const r = rings[D.next], k = 1 + Math.sin(t * 6) * 0.06;
-      r.m.scale.setScalar(k);
-      halo.position.copy(r.p); halo.quaternion.copy(r.m.quaternion); halo.scale.setScalar(k * (1.05 + Math.sin(t * 6) * 0.05));
+      r.m.scale.setScalar(k * r.s);
+      halo.position.copy(r.p); halo.quaternion.copy(r.m.quaternion); halo.scale.setScalar(k * r.s * (1.05 + Math.sin(t * 6) * 0.05));
       arrow.position.copy(arrowOffset).applyQuaternion(camera.quaternion).add(camera.position);
       arrow.up.copy(camUp.set(0, 1, 0).applyQuaternion(camera.quaternion));   // le chevron reste face à la caméra
       arrow.lookAt(r.p);

@@ -9,6 +9,7 @@ import { isRiding } from '../board.js';
 import { bubbleBurst } from '../bubbles.js';
 import { tone } from '../audio.js';
 import { TOWER } from './aloha.js';
+import { makeLabel, faceCamera } from '../interact.js';
 
 // ---------- Voile magique : tourbillon bleu, ondes, étincelles, liseré lumineux ----------
 const veilVert = /* glsl */`
@@ -67,7 +68,10 @@ function booth(x, z, face, label) {
   addSeg(...wpt(-W / 2, -D / 2), ...wpt(W / 2, -D / 2), top);
   addSeg(...wpt(-W / 2, -D / 2), ...wpt(-W / 2, D / 2), top);
   addSeg(...wpt(W / 2, -D / 2), ...wpt(W / 2, D / 2), top);
-  const b = { x, y, z, face, uniforms, veil, label, out: wpt(0, D / 2 + 2.2) };
+  // Étiquette flottante au-dessus de la cabine (comme les autres), visible en s'approchant ; on entre simplement dedans
+  const tag = makeLabel(`Teleport → ${label}`), [tx, tz] = wpt(0, D / 2 + 0.3);
+  tag.position.set(tx, y + HT + 1.7, tz);
+  const b = { x, y, z, face, uniforms, veil, label, out: wpt(0, D / 2 + 2.2), tag, ty: y + HT + 1.7, s: 0, v: 0 };
   booths.push(b);
   return b;
 }
@@ -100,6 +104,10 @@ animators.push((t, dt) => {
   cool -= dt;
   for (const b of booths) {
     b.uniforms.t.value = t;
+    const near = Math.hypot(P.pos.x - b.x, P.pos.z - b.z) < 11 ? 1 : 0;
+    b.v += (near - b.s) * 160 * dt - b.v * 13 * dt; b.s = Math.max(0, b.s + b.v * dt);   // petit rebond à l'apparition
+    b.tag.visible = b.s > 0.02; b.tag.scale.setScalar(2.2 * b.s);
+    b.tag.position.y = b.ty + Math.sin(t * 1.6 + b.x) * 0.12; faceCamera(b.tag, dt, t);
     b.uniforms.fade.value = THREE.MathUtils.smoothstep(camera.position.distanceTo(b.veil.getWorldPosition(tmp)), 0.8, 2.5);
     // Entrer dans la cabine déclenche le voyage
     const dx = P.pos.x - b.x, dz = P.pos.z - b.z, lx = Math.cos(b.face) * dx - Math.sin(b.face) * dz, lz = Math.sin(b.face) * dx + Math.cos(b.face) * dz;

@@ -1,7 +1,7 @@
 // Collines, lac, nuages, bulles d'ambiance et plateformes de verre
-import { THREE, C, rnd, H, LAKE, animators, regCull } from '../core.js';
+import { THREE, C, rnd, H, LAKE, animators } from '../core.js';
 import { scene } from '../scene.js';
-import { lowSphere, whiteGloss, leafMats, waterMat } from '../materials.js';
+import { lowSphere } from '../materials.js';
 import { mergeStatic } from '../merge.js';
 
 // Sol
@@ -22,11 +22,7 @@ const ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ vertex
 ground.receiveShadow = true;
 scene.add(ground);
 
-// Lac
-export const water = new THREE.Mesh(new THREE.CircleGeometry(LAKE.r + 4, 64), waterMat);
-water.rotation.x = -Math.PI / 2; water.position.set(LAKE.x, 0, LAKE.z);
-scene.add(water); regCull(water, { area: { x: LAKE.x, z: LAKE.z, r: LAKE.r + 4 } });
-animators.push(t => { water.position.y = Math.sin(t * 0.8) * 0.05; });
+// Le lagon de Hawaï est dessiné par la mer animée (sea.js), avec sa propre palette
 
 
 // Nuages

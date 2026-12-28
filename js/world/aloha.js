@@ -41,9 +41,9 @@ const archShape = (w, r, h) => { const a = new THREE.Shape(); a.moveTo(-w, 0); a
     [2.55, 1.05].forEach(y => box(1.25, y > 2 ? 1.0 : 1.4, 0.05, woodLite, sd * 0.9, y, 5.6, P));   // panneaux moulurés
     const h = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 12), brass); h.position.set(sd * 0.16, 1.75, 5.66); T.add(h);
   });
-  const fan = new THREE.Mesh(new THREE.CircleGeometry(1.8, 32, 0, Math.PI), glass); fan.position.set(0, 3.4, 5.5); T.add(fan);   // imposte vitrée
-  for (let k = 1; k < 6; k++) { const a = k / 6 * Math.PI, sp = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.75, 0.04), whiteGloss); sp.position.set(Math.cos(a) * 0.9, 3.4 + Math.sin(a) * 0.9, 5.53); sp.rotation.z = a - Math.PI / 2; T.add(sp); }
-  box(1.8 * 2 + 0.1, 0.12, 0.08, whiteGloss, 0, 3.44, 5.55, P);
+  const fan = new THREE.Mesh(new THREE.CircleGeometry(1.8, 32, 0, Math.PI), glass); fan.position.set(0, 3.4, 5.57); T.add(fan);   // imposte vitrée (devant la façade : pas de scintillement)
+  for (let k = 1; k < 6; k++) { const a = k / 6 * Math.PI, sp = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.75, 0.04), whiteGloss); sp.position.set(Math.cos(a) * 0.9, 3.4 + Math.sin(a) * 0.9, 5.6); sp.rotation.z = a - Math.PI / 2; T.add(sp); }
+  box(1.8 * 2 + 0.1, 0.12, 0.08, whiteGloss, 0, 3.44, 5.62, P);
   box(5.4, 0.22, 1.3, whiteGloss, 0, 0.11, 6.1, PC);                                              // marche
   // Lanternes de part et d'autre (elles brillent la nuit)
   const glow = new THREE.MeshBasicMaterial({ color: C(0xffe9a8) });

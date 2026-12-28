@@ -1,5 +1,5 @@
 // Mer façon anime / Aero : dégradé turquoise → bleu profond selon la profondeur, réseau de lumière qui ondule,
-// bandes d'écume qui avancent vers les rivages et reflets qui scintillent. Le lagon de Hawaï garde son eau à lui.
+// bandes d'écume qui avancent vers les rivages et reflets qui scintillent. Le lagon de Hawaï a sa palette, plus claire et plus scintillante.
 import { THREE, H, LAKE, animators } from '../core.js';
 import { scene, sky } from '../scene.js';
 
@@ -46,12 +46,16 @@ const mat = new THREE.ShaderMaterial({
       return f2 - f1;
     }
     void main() {
-      if (distance(wp, lake.xy) < lake.z) discard;   // lagon de Hawaï
+      float lagoon = 1.0 - smoothstep(lake.z - 6.0, lake.z, distance(wp, lake.xy));   // 1 dans le lagon de Hawaï
       float d = texture2D(depthTex, (wp + 300.0) / 600.0).r;
       // Couleur en aplats (comme une cel), du lagon clair au grand bleu
       float b = floor(d * 4.0 + 0.5) / 4.0; d = mix(d, b, 0.35);
       vec3 col = mix(vec3(0.42, 0.97, 0.90), vec3(0.08, 0.74, 0.98), smoothstep(0.0, 0.45, d));
       col = mix(col, vec3(0.02, 0.38, 0.86), smoothstep(0.45, 1.0, d));
+      // Lagon : turquoise lumineux, plus clair au bord, avec des ondes concentriques qui s'élargissent
+      vec3 lag = mix(vec3(0.45, 1.0, 0.92), vec3(0.0, 0.78, 0.95), smoothstep(0.0, 0.8, d));
+      float ripple = smoothstep(0.82, 1.0, sin(distance(wp, lake.xy) * 0.9 - t * 1.6)) * 0.18;
+      col = mix(col, lag + ripple, lagoon);
       // Réseau de lumière qui ondule
       vec2 q = wp * 0.2;
       q += 0.45 * vec2(sin(q.y * 1.7 + t * 0.9), cos(q.x * 1.5 - t * 0.8));   // bords courbes, qui ondulent
@@ -65,8 +69,11 @@ const mat = new THREE.ShaderMaterial({
       col = mix(col, vec3(1.0), max(edge, bands * 0.85));
       // Reflets qui scintillent
       vec2 c = floor(wp * 0.6); float h = hash(c);
-      float star = step(0.975, h) * smoothstep(0.55, 1.0, sin(t * 2.6 + h * 60.0)) * (1.0 - smoothstep(0.05, 0.16, length(fract(wp * 0.6) - 0.5)));
-      col += star * 0.9;
+      float star = step(mix(0.975, 0.9, lagoon), h) * smoothstep(0.55, 1.0, sin(t * mix(2.6, 4.0, lagoon) + h * 60.0)) * (1.0 - smoothstep(0.05, 0.16, length(fract(wp * 0.6) - 0.5)));
+      // Éclats en croix dans le lagon, qui s'allument et s'éteignent
+      vec2 f = fract(wp * 0.35) - 0.5; float h2 = hash(floor(wp * 0.35) + 3.1);
+      float cross = lagoon * step(0.86, h2) * smoothstep(0.7, 1.0, sin(t * 3.3 + h2 * 40.0)) * max(1.0 - smoothstep(0.0, 0.03, abs(f.x)) , 1.0 - smoothstep(0.0, 0.03, abs(f.y))) * (1.0 - smoothstep(0.08, 0.35, length(f)));
+      col += star * 0.9 + cross;
       // Vers l'horizon, l'eau prend la couleur du ciel
       float fr = pow(1.0 - abs(normalize(vView).y), 4.0);
       col = mix(col, vec3(0.78, 0.94, 1.0), fr * 0.55);
