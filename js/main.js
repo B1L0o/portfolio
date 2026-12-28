@@ -117,12 +117,22 @@ $('sound').onclick = () => {
   $('sound').textContent = m ? '×' : '♪';
   $('sound').setAttribute('aria-label', m ? 'Turn sound on' : 'Mute sound');
 };
+// ---------- Compteur d'images par seconde (touche P pour l'afficher ou le masquer) ----------
+const fpsEl = document.createElement('div'); fpsEl.id = 'fps'; fpsEl.className = 'glass'; document.body.append(fpsEl);
+try { fpsEl.hidden = localStorage.getItem('fps') === '0'; } catch (e) { /* stockage indisponible */ }
+const fpsN = { t: 0, n: 0 };
+addEventListener('keydown', e => {
+  if (e.code !== 'KeyP' || e.repeat || e.target.closest?.('input, textarea')) return;
+  fpsEl.hidden = !fpsEl.hidden; try { localStorage.setItem('fps', fpsEl.hidden ? '0' : '1'); } catch (e2) { /* stockage indisponible */ }
+});
 // ---------- Boucle ----------
 const clock = new THREE.Clock();
 const ctx = { focus: P.pos };
 let moveYaw = 0, latched = false, wasCorr = false;
 function frame() {
-  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  const raw = clock.getDelta(), dt = Math.min(raw, 0.05), t = clock.elapsedTime;
+  fpsN.t += raw; fpsN.n++;
+  if (fpsN.t >= 0.5) { const f = Math.round(fpsN.n / fpsN.t); fpsEl.textContent = `${f} FPS`; fpsEl.dataset.lv = f >= 50 ? 'ok' : f >= 30 ? 'mid' : 'low'; fpsN.t = fpsN.n = 0; }
   bubbleMat.uniforms.time.value = t;
 
   // Vol en drone FPV : on quitte avec F ou Échap

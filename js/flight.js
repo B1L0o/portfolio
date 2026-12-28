@@ -478,7 +478,7 @@ function updateCountry(dt) {
 
 // ---------- Avion et état du vol ----------
 const plane = makePlane(); plane.scale.setScalar(0.02); fs.add(plane);
-const CAM_H = 4.6, CAM_TILT = 0.95, CAM_YAW = -0.5;   // par défaut : caméra inclinée, un peu à droite de l'avion, l'horizon en haut
+const CAM_H = 1.3, CAM_TILT = 0.95, CAM_YAW = -0.5;   // par défaut : caméra inclinée, un peu à droite de l'avion, l'horizon en haut
 const SPD = 10 / R;   // vitesses angulaires : même vitesse au sol qu'avant, donc des trajets bien plus longs
 const F = { alt: ALT, altT: ALT, cyaw: CAM_YAW, ctilt: CAM_TILT, cdist: CAM_H, on: false, p: new THREE.Vector3(), h: new THREE.Vector3(), speed: 0.04 * SPD, cruise: 0.04 * SPD, showNames: true, bank: 0, back: null, near: null };
 export const isFlightOn = () => F.on;

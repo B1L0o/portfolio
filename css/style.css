@@ -361,3 +361,11 @@ body.tennis #prompt, body.tennis #boardBtn, body.tennis #parkourHUD { display: n
 #tpFlash.on { animation: tpFlash .7s ease-out; }
 @keyframes tpFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #tpFlash.on { animation-duration: .2s; } }
+
+/* Compteur d'images par seconde */
+#fps { position: fixed; z-index: 6; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); padding: 5px 12px; border-radius: 999px; font: 13px var(--display); color: var(--ink); pointer-events: none; }
+#fps::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #3ee81a; box-shadow: 0 0 6px #3ee81a; }
+#fps[data-lv="mid"]::before { background: #ffc21a; box-shadow: 0 0 6px #ffc21a; }
+#fps[data-lv="low"]::before { background: #ff4f6a; box-shadow: 0 0 6px #ff4f6a; }
+@media (pointer: coarse) { #fps { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 70px); } }
+body.fpv #fps { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }   /* au-dessus de l’OSD du drone */
