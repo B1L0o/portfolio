@@ -90,7 +90,7 @@ const arrow = new THREE.Group(); arrow.visible = false; scene.add(arrow);
   m.renderOrder = 999; m.frustumCulled = false; arrow.add(m); arrow.scale.setScalar(0.9);
 }
 const camUp = new THREE.Vector3();
-const arrowOffset = new THREE.Vector3(0, -0.85, -2.6);
+const arrowOffset = new THREE.Vector3(0, 2.3, -2.6);   // en haut de l’écran
 
 // ---------- Filtre analogique (rendu dans une texture puis passe plein écran) ----------
 const rt = new THREE.WebGLRenderTarget(1, 1); rt.texture.encoding = THREE.sRGBEncoding;
