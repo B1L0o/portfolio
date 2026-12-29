@@ -18,12 +18,13 @@ const GAMES = {
   drone: { title: 'FPV drone', steps: [
     `Fly with ${k('W S')} (up/down), ${k('A D')} (turn) and the arrow keys (move).`,
     'Fly through the glowing rings in order: the arrow points to the next one.',
-    `Beat your best time. ${k('M')} switches Easy/Acro, ${k('R')} resets, ${k('F')} lands.`] },
+    `Beat your best time. ${k('M')} switches Easy/Acro, ${k('R')} resets, ${k('F')} lands.`],
+    choice: { key: 'droneFx', label: 'Video', options: [['digital', 'Digital', 'drone-digital.jpg'], ['analog', 'Analog', 'drone-analog.jpg']] } },
   plane: { title: 'Plane', steps: [
     `Steer with ${k('A D')}, set your cruise speed with ${k('W S')}, climb or dive with ${k('E Q')}.`,
     `The green arrow points to the next place to visit. Hold ${k('Shift')} for a speed boost.`,
     'Fly over countries to read about them. Drag or use the arrows to look around, scroll to zoom.'],
-    choice: { key: 'planeCam', label: 'Camera', options: [['base', 'Default'], ['behind', 'Behind'], ['top', 'Top']] } },
+    choice: { key: 'planeCam', label: 'Camera', options: [['base', 'Default', 'plane-base.jpg'], ['behind', 'Behind', 'plane-behind.jpg'], ['top', 'Top', 'plane-top.jpg']] } },
   parkour: { title: 'Parkour', steps: [
     'The timer starts at GO: jump from platform to platform toward the FINISH ★.',
     `Run with ${k('W A S D')}, sprint with ${k('Shift')}, jump with ${k('Space')}.`,
@@ -81,7 +82,8 @@ export function howTo(id, play, once = false) {
   if (g.choice) {
     let cur = g.choice.options[0][0];
     try { cur = localStorage.getItem(g.choice.key) || cur; } catch (e) { /* stockage indisponible */ }
-    ch.innerHTML = `<span>${g.choice.label}</span>` + g.choice.options.map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="${k === cur}">${t}</button>`).join('');
+    // Une carte par option : capture du jeu au-dessus du nom
+    ch.innerHTML = `<span>${g.choice.label}</span><div>` + g.choice.options.map(([k, t, img]) => `<button type="button" data-k="${k}" aria-pressed="${k === cur}"><img src="assets/howto/${img}" alt=""><b>${t}</b></button>`).join('') + '</div>';
     ch.querySelectorAll('button').forEach(b => b.onclick = () => {
       try { localStorage.setItem(g.choice.key, b.dataset.k); } catch (e) { /* stockage indisponible */ }
       ch.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b));

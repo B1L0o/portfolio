@@ -169,7 +169,7 @@ function toggleMode() {
   if (D.mode === 'acro') camera.rotation.order = 'XYZ';
   msg(D.mode === 'acro' ? 'ACRO MODE' : 'EASY MODE'); syncUI();
 }
-function toggleFx() { D.fx = !D.fx; syncUI(); }
+function toggleFx() { D.fx = !D.fx; syncUI(); try { localStorage.setItem('droneFx', D.fx ? 'analog' : 'digital'); } catch (e) { /* stockage indisponible */ } }
 $('droneMode').addEventListener('click', e => { toggleMode(); e.currentTarget.blur(); });
 $('droneFx').addEventListener('click', e => { toggleFx(); e.currentTarget.blur(); });
 addEventListener('keydown', e => {
@@ -180,6 +180,7 @@ addEventListener('keydown', e => {
 
 export function enterDrone() {
   D.flying = true; resetRings(); respawn(); parked.visible = false;
+  try { D.fx = localStorage.getItem('droneFx') === 'analog'; } catch (e) { D.fx = false; }   // choix de la fenêtre de départ (numérique par défaut)
   camera.fov = 115; camera.updateProjectionMatrix(); setPointScale();
   $('osd').hidden = false; $('droneUI').hidden = false; document.body.classList.add('fpv'); syncUI();
   msg('ARMED'); bloop(200, 900, 0.08, 0.4);
