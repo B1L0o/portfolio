@@ -531,6 +531,14 @@ $('flLeave').addEventListener('click', () => { if (F.on) exitFlight(); });
     <rect x="70" y="118" width="60" height="20" rx="4" fill="#05080a" stroke="#3a444d"/>
     <text id="flSpeed" x="100" y="133" class="digits">0300</text>`;
 }
+// Bouton : afficher ou masquer la flèche 3D (affichée par défaut, choix mémorisé)
+F.showArrow = (() => { try { return localStorage.getItem('planeArrow') !== '0'; } catch (e) { return true; } })();
+const syncArrowBtn = () => { const b = $('flArrowBtn'); b.textContent = `Arrow · ${F.showArrow ? 'On' : 'Off'}`; b.setAttribute('aria-pressed', F.showArrow); };
+syncArrowBtn();
+$('flArrowBtn').addEventListener('click', e => {
+  F.showArrow = !F.showArrow; syncArrowBtn(); e.currentTarget.blur();
+  try { localStorage.setItem('planeArrow', F.showArrow ? '1' : '0'); } catch (e2) { /* stockage indisponible */ }
+});
 // Bouton : afficher ou masquer les noms des pays (affichés par défaut)
 $('flNames').addEventListener('click', e => {
   F.showNames = !F.showNames;
@@ -626,7 +634,7 @@ export function updateFlight(dt, t, mv) {
     const bob = 0.03 * Math.sin(t * 3);
     arrow3.position.copy(plane.position).addScaledVector(F.p, 0.06 + bob).addScaledVector(tmp, 0.22);
     m4.makeBasis(east.crossVectors(F.p, tmp), F.p, tmp); arrow3.quaternion.setFromRotationMatrix(m4);
-    arrow3.scale.setScalar(0.14 * (1 + 0.06 * Math.sin(t * 5))); arrow3.visible = true;
+    arrow3.scale.setScalar(0.14 * (1 + 0.06 * Math.sin(t * 5))); arrow3.visible = F.showArrow;
   } else { $('flNext').textContent = 'Every place visited'; arrow.hidden = true; arrow3.visible = false; }
   // Noms : fondus avec la distance pour ne pas encombrer quand on regarde loin
   for (const o of names) { const d = o.sp.position.distanceTo(camera.position); o.sp.material.opacity = clamp((o.far - d) / 2, 0, 1); o.sp.visible = o.sp.material.opacity > 0.01 && (o.kind !== 5 || F.showNames); }

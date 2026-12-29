@@ -130,7 +130,7 @@ const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), fx); quad.frustumCull
 const bufSize = new THREE.Vector2();
 
 // ---------- État du vol ----------
-const D = { pos: new THREE.Vector3(), prev: new THREE.Vector3(), vel: new THREE.Vector3(), q: new THREE.Quaternion(), rate: new THREE.Vector3(), thr: 1, yaw: 0, tp: 0, tr: 0, mode: 'easy', fx: false, flying: false, crashT: 0, doneT: 0, next: 0, time: 0, done: false, best: null, msgT: 0, noise: 0 };
+const D = { pos: new THREE.Vector3(), prev: new THREE.Vector3(), vel: new THREE.Vector3(), q: new THREE.Quaternion(), rate: new THREE.Vector3(), thr: 1, yaw: 0, tp: 0, tr: 0, mode: 'easy', fx: false, arrow: true, flying: false, crashT: 0, doneT: 0, next: 0, time: 0, done: false, best: null, msgT: 0, noise: 0 };
 const SPAWN = new THREE.Vector3(0, ROOF + 6, 12);
 const $ = id => document.getElementById(id);
 export const isFlying = () => D.flying;
@@ -145,7 +145,7 @@ function crash() {
 function resetRings() {
   D.next = 0; D.time = 0; D.done = false; D.doneT = 0;
   rings.forEach((r, i) => { r.m.visible = true; r.m.material = i === 0 ? ringNext : ringTodo; r.m.scale.setScalar(r.s); });
-  halo.visible = arrow.visible = true;
+  halo.visible = true; arrow.visible = D.arrow;
 }
 
 // Boutons de vol : mode acro / simple et filtre analogique (aussi M et V au clavier)
@@ -158,6 +158,7 @@ function syncUI() {
   $('droneMode').setAttribute('aria-pressed', D.mode === 'acro');
   $('droneFx').textContent = D.fx ? 'Analog filter · On' : 'Analog filter · Off';
   $('droneFx').setAttribute('aria-pressed', D.fx);
+  $('droneArrow').textContent = `Arrow · ${D.arrow ? 'On' : 'Off'}`; $('droneArrow').setAttribute('aria-pressed', D.arrow);
   $('osdKeys').textContent = KEYS_TXT[D.mode];
 }
 function toggleMode() {
@@ -166,9 +167,16 @@ function toggleMode() {
   if (D.mode === 'acro') camera.rotation.order = 'XYZ';
   msg(D.mode === 'acro' ? 'ACRO MODE' : 'EASY MODE'); syncUI();
 }
+// Flèche vers le prochain anneau : bouton « Arrow », choix mémorisé
+try { D.arrow = localStorage.getItem('droneArrow') !== '0'; } catch (e) { /* stockage indisponible */ }
+function toggleArrow() {
+  D.arrow = !D.arrow; arrow.visible = D.arrow && D.flying && !D.done; syncUI();
+  try { localStorage.setItem('droneArrow', D.arrow ? '1' : '0'); } catch (e) { /* stockage indisponible */ }
+}
 function toggleFx() { D.fx = !D.fx; syncUI(); try { localStorage.setItem('droneFx', D.fx ? 'analog' : 'digital'); } catch (e) { /* stockage indisponible */ } }
 $('droneMode').addEventListener('click', e => { toggleMode(); e.currentTarget.blur(); });
 $('droneFx').addEventListener('click', e => { toggleFx(); e.currentTarget.blur(); });
+$('droneArrow').addEventListener('click', e => { toggleArrow(); e.currentTarget.blur(); });
 addEventListener('keydown', e => {
   if (!D.flying || e.repeat) return;
   if (e.code === 'KeyM') toggleMode();
@@ -390,6 +398,7 @@ export function updateDrone(dt, t, mv) {
     }
   }
   if (D.done) halo.visible = arrow.visible = false;
+  else if (!D.arrow) arrow.visible = false;
 
   // Portée : le signal se dégrade loin de la maison
   D.noise = clamp((Math.hypot(D.pos.x, D.pos.z) - 70) / 110, 0, 0.75) + (D.pos.y - ground < 1.2 ? 0.1 : 0);
