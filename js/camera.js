@@ -115,7 +115,7 @@ function sideView(sv, focus) {
   const yc = FLOOR + CH / 2, dh = D * Math.cos(SIDE_PITCH);
   camera.position.set(sv.cx - sv.vx * dh, yc + D * Math.sin(SIDE_PITCH), sv.cz - sv.vz * dh);
   camera.lookAt(sv.cx, yc, sv.cz);
-  camera.near = Math.max(0.25, (dh - sv.half + 0.25) / Math.cos(SIDE_PITCH));
+  camera.near = Math.max(0.25, (dh - sv.half + 0.03) / Math.cos(SIDE_PITCH));   // coupe le mur côté caméra, au ras de sa face intérieure
   camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   // Contour du couloir à l'écran : tranche extérieure côté caméra (la plus grande en perspective)
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;

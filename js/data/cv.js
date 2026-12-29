@@ -25,7 +25,7 @@ export const CV = {
       points: ['Planned coursework: Advanced ML & Neural Networks, Generative AI, Deep Reinforcement Learning']
     },
     {
-      short: 'Hawaii Pacific University', logo: 'hpu.png', logoAspect: 1, school: 'Hawaii Pacific University', place: 'Honolulu, HI, USA', dates: 'Jan. 2024 – May 2024',
+      short: 'Hawaii Pacific University', logo: 'hpu.png', logoAspect: 2400 / 1224, school: 'Hawaii Pacific University', place: 'Honolulu, HI, USA', dates: 'Jan. 2024 – May 2024',
       degree: 'Exchange Semester in Computer Science',
       points: []
     }

@@ -102,6 +102,12 @@ export function updateFoot(dt, mv, camYaw) {
   if (Math.abs(dx) + Math.abs(dz) > 1e-5) {
     const r = resolve(P.pos.x, P.pos.z, P.pos.x + dx, P.pos.z + dz, P.pos.y, 0.45, P.grounded);
     if (r) { P.pos.x = r[0]; P.pos.z = r[1]; } else { P.vx *= 0.2; P.vz *= 0.2; }
+    // Couloir filmé de profil : on garde Lumo un peu à l'écart du mur côté caméra (sinon il entre dans la coupe)
+    const sv = zoneAt(P.pos.x, P.pos.z)?.side;
+    if (sv) {
+      const d = (P.pos.x - sv.cx) * sv.vx + (P.pos.z - sv.cz) * sv.vz + sv.half;   // distance au mur côté caméra
+      if (d < 0.85) { P.pos.x += sv.vx * (0.85 - d); P.pos.z += sv.vz * (0.85 - d); }
+    }
   }
   // Rotation douce vers la direction de course, avec inclinaison dans les virages
   if (hv > 0.4 && P.rollT < 0) {
