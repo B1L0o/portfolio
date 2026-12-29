@@ -8,6 +8,7 @@ import { bloop } from './audio.js';
 import { input } from './input.js';
 import { tint, layered } from './jelly.js';
 import { addGear } from './gear.js';
+import { makeLabel, faceCamera } from './interact.js';
 
 // ---------- Modèle ----------
 // Gelée verte qui vire au jaune vers le bas, cœur citron, contour bleu
@@ -171,6 +172,33 @@ export function updateFoot(dt, mv, camYaw) {
 }
 
 // Animation de la gelée (à pied ou debout sur la planche)
+// ---------- Emote : Lumo salue (touche G ou bouton 👋) ----------
+const hiTag = makeLabel('Hi! 👋');
+const wave = { t: 0, s: 0, v: 0, face: 0 };
+export function startWave() {
+  if (wave.t > 0) return;
+  wave.t = 2.1; P.sqv += 4;
+  wave.face = Math.atan2(camera.position.x - P.pos.x, camera.position.z - P.pos.z);   // se tourne vers la caméra
+}
+addEventListener('keydown', e => { if (e.code === 'KeyG' && !e.repeat && !e.target.closest?.('input, textarea')) startWave(); });
+function waveAnim(dt, t, moving) {
+  if (moving) wave.t = Math.min(wave.t, 0);   // on repart : le salut s'arrête
+  wave.t -= dt;
+  const on = wave.t > 0;
+  // Bulle « Hi! » au-dessus de la tête, avec un petit rebond
+  wave.v += ((on ? 1 : 0) - wave.s) * 160 * dt - wave.v * 13 * dt; wave.s = Math.max(0, wave.s + wave.v * dt);
+  hiTag.visible = wave.s > 0.02; hiTag.scale.setScalar(1.2 * wave.s);
+  hiTag.position.set(P.pos.x, P.pos.y + 3.0 + Math.sin(t * 3) * 0.06, P.pos.z); faceCamera(hiTag, dt, t);
+  if (!on) return false;
+  // Bras droit levé qui s'agite, tête un peu penchée, Lumo face à la caméra
+  const k = Math.min(1, (2.1 - wave.t) * 8) * Math.min(1, wave.t * 5);
+  armL.rotation.x = 0;
+  armL.rotation.z = -0.3 + (-2.75 + Math.sin(t * 13) * 0.35 + 0.3) * k;
+  head.rotation.z += Math.sin(t * 6.5) * 0.08 * k;
+  lumo.rotation.y = P.face + wrap(wave.face - P.face) * k;
+  return true;
+}
+
 export function animateLumo(dt, t, { moving, fast, riding, roll = 0, crouch = 0, play = null }) {
   if (moving && P.grounded && !riding) P.sqv += Math.sin(P.phase * 2) * dt * 8;
   P.sqv += (-170 * P.sq - 7 * P.sqv) * dt;
@@ -208,6 +236,7 @@ export function animateLumo(dt, t, { moving, fast, riding, roll = 0, crouch = 0,
   armR.rotation.z += (up - armR.rotation.z) * damp(10, dt);
   body.rotation.set(fast ? 0.18 : 0.06 * Math.min(Math.hypot(P.vx, P.vz) / 7, 1), 0, -P.lean);
   lumo.position.copy(P.pos); lumo.rotation.y = P.face;
+  waveAnim(dt, t, moving);
   const gy = Math.max(floorAt(P.pos.x, P.pos.z, P.pos.y).f, 0.01);
   blob.position.set(P.pos.x, gy + 0.12, P.pos.z);
   blob.scale.setScalar(1 / (1 + (P.pos.y - gy) * 0.25));

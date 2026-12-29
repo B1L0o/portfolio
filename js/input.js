@@ -56,6 +56,7 @@ joyEl.addEventListener('pointerup', joyEnd); joyEl.addEventListener('pointercanc
 const tap = (id, fn) => document.getElementById(id).addEventListener('pointerdown', e => { e.preventDefault(); fn(); });
 tap('jumpBtn', () => { input.jump = true; });
 tap('rollBtn', () => { input.roll = joy.x < -0.2 ? -1 : 1; });
+tap('waveBtn', () => dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyG' })));
 tap('boardBtn', () => { input.mount = true; });
 tap('prompt', () => { input.interact = true; });
 

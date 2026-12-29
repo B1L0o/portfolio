@@ -95,6 +95,7 @@ kbd { font: 700 11px var(--body); padding: 2px 6px; border-radius: 6px; backgrou
 .tbtn { position: fixed; width: 68px; height: 68px; padding: 0; border-radius: 50%; font-size: 13px; }
 #jumpBtn { right: calc(max(16px, env(safe-area-inset-right, 0px)) + 10px); bottom: calc(env(safe-area-inset-bottom, 0px) + 70px); }
 #rollBtn { right: calc(max(16px, env(safe-area-inset-right, 0px)) + 90px); bottom: calc(env(safe-area-inset-bottom, 0px) + 40px); }
+#waveBtn { right: calc(max(16px, env(safe-area-inset-right, 0px)) + 170px); bottom: calc(env(safe-area-inset-bottom, 0px) + 40px); }
 #boardBtn { right: calc(max(16px, env(safe-area-inset-right, 0px)) + 30px); bottom: calc(env(safe-area-inset-bottom, 0px) + 150px); }
 .touch-only { display: none; }
 @media (pointer: coarse) {
@@ -294,7 +295,7 @@ body.flight #nav, body.flight #sound, body.flight #flightUI .glass:not(canvas) {
 #flightUI .fl-card p { margin: 6px 0; font-size: 14px; line-height: 1.35; }
 #flightUI .fl-card span { color: #2a6fb0; font-size: 13px; }
 #flightUI .fl-keys { position: fixed; z-index: 6; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); left: 50%; transform: translateX(-50%); padding: 8px 16px; font-size: 13px; white-space: nowrap; }
-body.flight #prompt, body.flight #boardBtn, body.flight #jumpBtn, body.flight #rollBtn { display: none !important; }
+body.flight #prompt, body.flight #boardBtn, body.flight #jumpBtn, body.flight #rollBtn, body.flight #waveBtn { display: none !important; }
 @media (pointer: coarse) { #flightUI .fl-keys { display: none; } }
 
 /* Chrono du parcours de plateformes */
