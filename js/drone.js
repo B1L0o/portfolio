@@ -80,20 +80,17 @@ const rings = COURSE.map((p, i) => {
 });
 const halo = new THREE.Mesh(haloGeo, haloMat); halo.visible = false; scene.add(halo);
 
-// Grande flèche fluo (chevron plat) devant la caméra qui pointe vers le prochain anneau, toujours visible
+// Flèche 3D verte (la même que pour l'avion et le tennis), devant la caméra : elle pointe vers le prochain anneau
 const arrow = new THREE.Group(); arrow.visible = false; scene.add(arrow);
 {
-  const pts = [[0, 0.75], [0.5, 0.12], [0.18, 0.12], [0.18, -0.6], [-0.18, -0.6], [-0.18, 0.12], [-0.5, 0.12]].map(([x, y]) => new THREE.Vector2(x, y));
-  const geo = new THREE.ShapeGeometry(new THREE.Shape(pts)); geo.rotateX(Math.PI / 2);   // pointe vers +z, à plat
-  const fill = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xc8ff00, fog: false, depthTest: false, side: THREE.DoubleSide, transparent: true, opacity: 0.95 }));
-  const edge = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x0b3d00, fog: false, depthTest: false, side: THREE.DoubleSide }));
-  edge.scale.setScalar(1.18); edge.position.set(0, -0.01, -0.03);
-  edge.renderOrder = 998; fill.renderOrder = 999;
-  arrow.add(edge, fill);
-  arrow.traverse(o => { o.frustumCulled = false; });
+  const sh = new THREE.Shape([[0, 0.55], [0.42, 0.08], [0.17, 0.08], [0.17, -0.45], [-0.17, -0.45], [-0.17, 0.08], [-0.42, 0.08]].map(([x, y]) => new THREE.Vector2(x, y)));
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.04, bevelSegments: 4 });
+  geo.rotateX(Math.PI / 2); geo.translate(0, 0.05, 0);   // à plat, pointe vers +z local (lookAt l'oriente vers l'anneau)
+  const m = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: C(0x3ee81a), roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03, emissive: C(0x2bd61a), emissiveIntensity: 0.35, fog: false }));
+  m.renderOrder = 999; m.frustumCulled = false; arrow.add(m); arrow.scale.setScalar(0.9);
 }
 const camUp = new THREE.Vector3();
-const arrowOffset = new THREE.Vector3(0, -1.05, -3.0);
+const arrowOffset = new THREE.Vector3(0, -0.85, -2.6);
 
 // ---------- Filtre analogique (rendu dans une texture puis passe plein écran) ----------
 const rt = new THREE.WebGLRenderTarget(1, 1); rt.texture.encoding = THREE.sRGBEncoding;

@@ -368,7 +368,7 @@ body.tennis #prompt, body.tennis #boardBtn, body.tennis #parkourHUD { display: n
 #fps[data-lv="mid"]::before { background: #ffc21a; box-shadow: 0 0 6px #ffc21a; }
 #fps[data-lv="low"]::before { background: #ff4f6a; box-shadow: 0 0 6px #ff4f6a; }
 @media (pointer: coarse) { #fps { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 70px); } }
-body.fpv #fps { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }   /* au-dessus de l’OSD du drone */
+body.fpv #fps { bottom: calc(env(safe-area-inset-bottom, 0px) + 140px); }   /* au-dessus de l’OSD du drone */
 
 /* Choix avant de jouer (caméra de l'avion, vidéo du drone) : cartes avec une capture du jeu */
 .ht-choice { margin-top: 16px; }
