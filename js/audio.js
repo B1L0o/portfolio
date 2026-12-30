@@ -56,7 +56,7 @@ export function step(hard, loud) {
     for (let i = 0; i < d.length; i++) { if (i % hold === 0) v = Math.random() < 0.5 ? -1 : 1; d[i] = v; }
   }
   foot ^= 1;
-  const t = ac.currentTime, v = loud ? 0.026 : 0.018;
+  const t = ac.currentTime, v = loud ? 0.008 : 0.018;   // en courant, les pas s’enchaînent vite : beaucoup plus bas
   const n = ac.createBufferSource(); n.buffer = noiseBuf; n.playbackRate.value = hard ? 1 : 0.6;
   const ng = ac.createGain(); ng.gain.setValueAtTime(v * 0.8, t); ng.gain.setValueAtTime(v * 0.4, t + 0.015); ng.gain.setValueAtTime(0, t + 0.035);   // enveloppe en marches, très « puce »
   n.connect(ng); ng.connect(master); n.start(t); n.stop(t + 0.05);
