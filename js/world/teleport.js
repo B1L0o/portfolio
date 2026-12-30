@@ -1,5 +1,5 @@
-// Cabines de téléportation : une dans le pavillon, une sur l'île de Hawaï. Leur porte est un voile bleu magique ;
-// on entre dans la cabine et on ressort de l'autre.
+// Téléportation : une cabine dans le pavillon et la porte de l'Aloha Tower à Hawaï, chacune fermée par un voile
+// bleu magique ; on entre dans l'une et on ressort devant l'autre.
 import { THREE, C, H, addSeg, animators } from '../core.js';
 import { scene, camera } from '../scene.js';
 import { whiteGloss, rbox, canvasTex } from '../materials.js';
@@ -16,10 +16,11 @@ const veilVert = /* glsl */`
   varying vec2 vUv;
   void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const veilFrag = /* glsl */`
-  uniform float t, fade, aspect;
+  uniform float t, fade, aspect, arch;   // arch = 1 : voile découpé en arche (rectangle surmonté d'un demi-cercle)
   varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   void main() {
+    if (arch > 0.5) { vec2 q = vec2((vUv.x - 0.5) * aspect, vUv.y - (1.0 - aspect * 0.5)); if (q.y > 0.0 && length(q) > aspect * 0.5) discard; }
     vec2 p = (vUv - 0.5) * vec2(aspect, 1.0);
     float r = length(p), a = atan(p.y, p.x);
     float swirl = 0.5 + 0.5 * sin(a * 4.0 + r * 14.0 - t * 2.2 + sin(r * 6.0 - t) * 1.5);
@@ -58,7 +59,7 @@ function booth(x, z, face, label) {
   [-1, 1].forEach(s => add(new THREE.Mesh(new THREE.BoxGeometry(0.08, HT, 0.08), trim), s * (W / 2 - 0.02), 0.2 + HT / 2, D / 2 + 0.02));
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.6), new THREE.MeshBasicMaterial({ map: signTex(label) })); sign.position.set(0, 0.2 + HT + 0.6, D / 2 + 0.1); g.add(sign);
   // Voile bleu dans l'ouverture, et un second au fond pour cacher l'intérieur
-  const uniforms = { t: { value: 0 }, fade: { value: 1 }, aspect: { value: (W - 0.2) / (HT - 0.2) } };
+  const uniforms = { t: { value: 0 }, fade: { value: 1 }, aspect: { value: (W - 0.2) / (HT - 0.2) }, arch: { value: 0 } };
   const mat = new THREE.ShaderMaterial({ uniforms, vertexShader: veilVert, fragmentShader: veilFrag, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   const veil = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.2, HT - 0.2), mat); veil.position.set(0, 0.3 + (HT - 0.2) / 2, D / 2 - 0.05); veil.renderOrder = 4; g.add(veil);
   const back = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.2, HT - 0.2), mat); back.position.set(0, 0.3 + (HT - 0.2) / 2, -D / 2 + 0.1); back.renderOrder = 3; g.add(back);
@@ -78,10 +79,21 @@ function booth(x, z, face, label) {
 
 // Pavillon : côté est, ouverture tournée vers le centre ; Hawaï : à côté du point d'arrivée, face à la plage
 const lobby = booth(17, -3, Math.atan2(-17, 3), 'Hawaii');
-const HI = [TOWER.x + Math.sin(TOWER.face) * 11 + Math.cos(TOWER.face) * 14, TOWER.z + Math.cos(TOWER.face) * 11 - Math.sin(TOWER.face) * 14];
-const HI_DIR = Math.atan2(TOWER.x - HI[0], TOWER.z - HI[1]);
-const hx = HI[0] + Math.cos(HI_DIR) * 6, hz = HI[1] - Math.sin(HI_DIR) * 6;   // 6 m sur le côté de l'arrivée
-const hawaii = booth(hx, hz, Math.atan2(HI[0] - hx, HI[1] - hz), 'Lobby');
+// Hawaï : la porte de l'Aloha Tower est le portail (arche de 3,6 m sur 5 m, voile découpé en arche)
+const hawaii = (() => {
+  const f = TOWER.face, ox = TOWER.x, oy = TOWER.y - 0.1, oz = TOWER.z;
+  const wpt = (lx, lz) => [ox + Math.cos(f) * lx + Math.sin(f) * lz, oz - Math.sin(f) * lx + Math.cos(f) * lz];
+  const AW = 3.6, AH = 5.0;
+  const uniforms = { t: { value: 0 }, fade: { value: 1 }, aspect: { value: AW / AH }, arch: { value: 1 } };
+  const veil = new THREE.Mesh(new THREE.PlaneGeometry(AW, AH), new THREE.ShaderMaterial({ uniforms, vertexShader: veilVert, fragmentShader: veilFrag, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  const [vx, vz] = wpt(0, 5.53); veil.position.set(vx, oy + 0.2 + AH / 2, vz); veil.rotation.y = f; veil.renderOrder = 4; scene.add(veil);
+  const tag = makeLabel('Teleport → Lobby'), [tx, tz] = wpt(0, 6.2); tag.position.set(tx, oy + 9.2, tz);
+  const [cx, cz] = wpt(0, 0);
+  return { x: cx, y: H(...wpt(0, 9)), z: cz, face: f, uniforms, veil, label: 'Lobby', out: wpt(0, 9.2), tag, ty: oy + 9.2, s: 0, v: 0,
+    // On passe la porte en s'en approchant (la tour est un cylindre de collision de 6,6 m de rayon)
+    inside: (lx, lz) => Math.abs(lx) < 1.5 && lz > 5 && lz < 7.4 };
+})();
+booths.push(hawaii);
 lobby.to = hawaii; hawaii.to = lobby;
 
 // ---------- Téléportation : éclair bleu, bulles, et on ressort devant l'autre cabine ----------
@@ -111,6 +123,7 @@ animators.push((t, dt) => {
     b.uniforms.fade.value = THREE.MathUtils.smoothstep(camera.position.distanceTo(b.veil.getWorldPosition(tmp)), 0.8, 2.5);
     // Entrer dans la cabine déclenche le voyage
     const dx = P.pos.x - b.x, dz = P.pos.z - b.z, lx = Math.cos(b.face) * dx - Math.sin(b.face) * dz, lz = Math.sin(b.face) * dx + Math.cos(b.face) * dz;
-    if (Math.abs(lx) < W / 2 - 0.2 && lz > -D / 2 && lz < D / 2 - 0.1 && Math.abs(P.pos.y - b.y) < 2) go(b);
+    const inside = b.inside ? b.inside(lx, lz) : Math.abs(lx) < W / 2 - 0.2 && lz > -D / 2 && lz < D / 2 - 0.1;
+    if (inside && Math.abs(P.pos.y - b.y) < 2.5) go(b);
   }
 });

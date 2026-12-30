@@ -26,24 +26,15 @@ const P = { parent: T }, PC = { parent: T, cast: true };
 // Socle avec entrée en arc
 box(11, 7, 11, stone, 0, 3.5, 0, PC);
 box(11.6, 0.5, 11.6, whiteGloss, 0, 7.1, 0, P);
-// Porte d'entrée : arche de pierre en relief, deux battants en bois verni, imposte vitrée en éventail, marche et lanternes
+// Porte d'entrée : arche de pierre en relief (portail vers le lobby), marche et lanternes
 const archShape = (w, r, h) => { const a = new THREE.Shape(); a.moveTo(-w, 0); a.lineTo(w, 0); a.lineTo(w, h); a.absarc(0, h, r, 0, Math.PI, false); a.lineTo(-w, 0); return a; };
 {
   const frame = archShape(2.3, 2.3, 3.2); frame.holes.push(archShape(1.8, 1.8, 3.2));
   const fg = new THREE.ExtrudeGeometry(frame, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 2, curveSegments: 24 });
   const fm = new THREE.Mesh(fg, whiteGloss); fm.position.set(0, 0.2, 5.45); fm.castShadow = true; T.add(fm);
   const keystone = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.7, 0.4), whiteGloss); keystone.position.set(0, 5.5, 5.62); T.add(keystone);
-  const wood = new THREE.MeshPhysicalMaterial({ color: C(0x7a3f1c), roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15 });
-  const woodLite = new THREE.MeshPhysicalMaterial({ color: C(0x9a5a2c), roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15 });
   const brass = new THREE.MeshPhysicalMaterial({ color: C(0xffc21a), metalness: 0.6, roughness: 0.2, clearcoat: 1 });
-  [-1, 1].forEach(sd => {
-    box(1.76, 3.2, 0.12, wood, sd * 0.9, 1.8, 5.52, PC);                                         // battant
-    [2.55, 1.05].forEach(y => box(1.25, y > 2 ? 1.0 : 1.4, 0.05, woodLite, sd * 0.9, y, 5.6, P));   // panneaux moulurés
-    const h = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 12), brass); h.position.set(sd * 0.16, 1.75, 5.66); T.add(h);
-  });
-  const fan = new THREE.Mesh(new THREE.CircleGeometry(1.8, 32, 0, Math.PI), glass); fan.position.set(0, 3.4, 5.57); T.add(fan);   // imposte vitrée (devant la façade : pas de scintillement)
-  for (let k = 1; k < 6; k++) { const a = k / 6 * Math.PI, sp = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.75, 0.04), whiteGloss); sp.position.set(Math.cos(a) * 0.9, 3.4 + Math.sin(a) * 0.9, 5.6); sp.rotation.z = a - Math.PI / 2; T.add(sp); }
-  box(1.8 * 2 + 0.1, 0.12, 0.08, whiteGloss, 0, 3.44, 5.62, P);
+  // L'ouverture de l'arche est un portail magique vers le lobby (voir teleport.js)
   box(5.4, 0.22, 1.3, whiteGloss, 0, 0.11, 6.1, PC);                                              // marche
   // Lanternes de part et d'autre (elles brillent la nuit)
   const glow = new THREE.MeshBasicMaterial({ color: C(0xffe9a8) });
