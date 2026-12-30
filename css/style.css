@@ -120,6 +120,11 @@ kbd { font: 700 11px var(--body); padding: 2px 6px; border-radius: 6px; backgrou
   font: 14px var(--display); color: var(--ink); background: transparent;
 }
 #nav button:hover { background: rgba(255,255,255,.7); }
+/* Deux groupes : le portfolio, puis les jeux (séparateur, manette, teinte verte) */
+#nav .nav-sep { flex: none; width: 2px; align-self: stretch; margin: 4px 6px; border-radius: 2px; background: linear-gradient(180deg, rgba(255,255,255,0), rgba(0,120,220,.35), rgba(255,255,255,0)); }
+#nav .nav-tag { flex: none; align-self: center; font-size: 15px; margin-right: 2px; opacity: .85; }
+#nav button.game { color: #0b6a1a; background: rgba(190,255,170,.35); }
+#nav button.game:hover { background: rgba(200,255,180,.8); }
 #nav button.accent { color: #fff; background: linear-gradient(180deg, #6fe4ff, #10a8ff 50%, #0078f0 51%, #19c0ff); }
 #nav button:focus-visible, .close:focus-visible, .mini:focus-visible { outline: 3px solid #0078f0; outline-offset: 2px; }
 

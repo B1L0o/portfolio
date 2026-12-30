@@ -1,6 +1,6 @@
 # Robin Paulik — interactive 3D portfolio
 
-A small 3D world in a glossy Frutiger Aero style, built from my résumé. You walk around as **Lumo**, a lime-green jelly character in a white trucker cap and wraparound sunglasses, and open glowing labels to read about my projects, experience and education. A plain-text résumé is one click away for anyone who would rather not play.
+My portfolio as a small interactive 3D world. Walk around, open the glowing labels and read about my projects, experience, education and awards, each in its own room. A few mini-games sit along the way. A plain-text résumé is one click away for anyone who would rather not play.
 
 Live at **<https://b1l0o.github.io/portfolio/>**.
 
@@ -11,7 +11,7 @@ Built with plain JavaScript ES modules and [three.js](https://threejs.org/) r128
 The site uses ES modules, so browsers won't load it straight from the file system (`file://`). Serve the folder over HTTP instead:
 
 ```bash
-cd frutiger
+cd portfolio
 python3 -m http.server 8000
 ```
 
@@ -34,7 +34,7 @@ Any static server works, for example `npx serve .`. An internet connection is ne
 | **Sea** | The plain is an anime-style animated sea (shimmering light web, foam on the shores, sparkles) around three islands: the house and garden, Hawaii, and the far mountains. You can swim between them. |
 | **Hawaii** | Island with a sparkling lagoon, beach and the stylized Aloha Tower (HPU). Its door is a magic portal back to the pavilion. The hoverboard waits right where the Hawaii tab drops you. |
 
-The room entrances have Frutiger-style sliding glass doors that open as you approach. Use the top bar to jump straight to a section, or **Résumé** for the text version (with a link to `CV.pdf`).
+The room entrances have sliding glass doors that open as you approach. Use the top bar to jump straight to a section, or **Résumé** for the text version (with a link to `CV.pdf`).
 
 
 ## Controls
@@ -44,14 +44,14 @@ The room entrances have Frutiger-style sliding glass doors that open as you appr
 | Key | Action |
 | --- | --- |
 | `W A S D` | Move |
-| `Shift` | Sprint (leaves a bubble trail) |
+| `Shift` | Sprint |
 | `Space` | Jump; press again in the air for a double jump |
 | `Q` / `E` | Side roll |
 | `F` or `Enter` | Open the label you're standing near; otherwise get on or off the hoverboard |
-| `G` | Wave (Lumo turns to the camera and says hi) |
+| `G` | Wave (your character turns to the camera and says hi) |
 | `N` | Night mode |
 | `P` | Show or hide the FPS counter |
-| Arrows / mouse drag / wheel | Camera (keep zooming in for a first-person view with Lumo's arms; zoom out to leave it) |
+| Arrows / mouse drag / wheel | Camera (keep zooming in for a first-person view; zoom out to leave it) |
 
 **FPV drone** (mode 2)
 
@@ -92,8 +92,8 @@ css/style.css         glass UI, drone OSD, rhythm-game overlay
 js/main.js            entry point and game loop
 js/core.js            world constants, terrain height, collisions, camera zones
 js/scene.js           renderer, sky, lights, shadows
-js/player.js          Lumo: model, walking, jumps, wave emote, animation
-js/gear.js            Lumo's cap and sunglasses
+js/player.js          player character: model, walking, jumps, wave emote, animation
+js/gear.js            the character's cap and sunglasses
 js/intro.js           How to play windows and 3-2-1-GO countdown
 js/perf.js            room/outdoor culling, shadow pruning, adaptive resolution
 js/audio.js           synthesized sounds (music pad, steps, babble, effects)
@@ -152,4 +152,4 @@ The site starts in **lite mode** automatically on phones, low-memory or low-core
 - Fonts: Varela Round, Istok Web and VT323 from Google Fonts.
 - Low-poly CRT TV model: PS1-style asset (source in `old-crt-tv-psxps1-style-low-poly/`). **Before publishing: add the author's name, link and license from the page you downloaded it from** (the file itself carries no author info).
 - Organization logos belong to their respective owners (Boston University, EPITA, Hawaii Pacific University, ICPC Foundation, IQM, Sopra Steria, Space Applications Services).
-- Everything else (Lumo, the world, the sea shader, the music, the sound effects and the rhythm-game riff) was made for this site.
+- Everything else (the character, the world, the sea shader, the music, the sound effects and the rhythm-game riff) was made for this site.

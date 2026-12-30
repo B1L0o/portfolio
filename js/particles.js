@@ -44,7 +44,8 @@ export const PAL = {
   jump: pal(['#ffffff', '#5fe8ff', '#00a2ff']),
   orb: pal(['#ffffff', '#6dffb0', '#2bff6a', '#d4ffe8']),
   boost: pal(['#ffffff', '#b4ff3a', '#3ee0ff', '#fff36a']),
-  water: pal(['#ffffff', '#9ef0ff', '#3fd0ff'])
+  water: pal(['#ffffff', '#9ef0ff', '#3fd0ff']),
+  run: pal(['#f4f1ea', '#e6e1d6', '#dcd6ca', '#ffffff'])   // petite poussière de course, neutre
 };
 
 export function emit(x, y, z, vx, vy, vz, colors, size = 0.2, life = 0.8, grav = 5) {

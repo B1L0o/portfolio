@@ -3,6 +3,7 @@ import { THREE, wrap, ease, clamp, damp, FLOOR, floorAt, resolve, zoneAt } from 
 import { scene, camera } from './scene.js';
 import { sphereGeo, shine } from './materials.js';
 import { spawnBubble, bubbleBurst } from './bubbles.js';
+import { emit, PAL } from './particles.js';
 import { ripple } from './splash.js';
 import { bloop, babble, step } from './audio.js';
 import { input } from './input.js';
@@ -163,12 +164,13 @@ export function updateFoot(dt, mv, camYaw) {
   }
 
   // Bulles qui s'échappent derrière, seulement en sprint
-  if (moving && fast && P.grounded) {
-    P.emitAcc += dt * 12;
+  // En courant : petits nuages de poussière discrets aux pieds, qui retombent vite
+  if (moving && fast && P.grounded && !floorAt(P.pos.x, P.pos.z, P.pos.y).swim) {
+    P.emitAcc += dt * 9;
     while (P.emitAcc > 1) {
       P.emitAcc--;
-      spawnBubble(P.pos.x - P.vx * 0.06 + (Math.random() - .5) * 0.5, P.pos.y + 0.3 + Math.random() * 0.4, P.pos.z - P.vz * 0.06 + (Math.random() - .5) * 0.5,
-        -P.vx * 0.08, 0.4 + Math.random() * 0.6, -P.vz * 0.08, fast ? 0.16 : 0.12, 1.1);
+      emit(P.pos.x - P.vx * 0.04 + (Math.random() - .5) * 0.35, P.pos.y + 0.08, P.pos.z - P.vz * 0.04 + (Math.random() - .5) * 0.35,
+        -P.vx * 0.05 + (Math.random() - .5) * 0.6, 0.35 + Math.random() * 0.35, -P.vz * 0.05 + (Math.random() - .5) * 0.6, PAL.run, 0.11, 0.45, 1.2);
     }
   }
   return { moving, fast, speed: hv };
