@@ -248,9 +248,9 @@ box(cLen - 0.3, CH, 0.3, wallWhite, cX + 0.15, FLOOR + CH / 2, CZ + 0.15, I);
 box(cLen - 0.3, CH, 0.3, wallMint, cX + 0.15, FLOOR + CH / 2, -CZ - 0.15, I);
 box(cLen - 0.3, 0.3, CZ * 2 + 0.6, wallWhite, cX + 0.15, FLOOR + CH + 0.15, 0, I);
 [-1, 1].forEach(s => box(cLen, 0.05, 0.08, ledBlue, cX, FLOOR + 0.14, s * (CZ - 0.05), I));
-// Un PC par projet (ordre de CV.projects)
-export const DESK_X = [-30.5, -35.5, -40.5, -45.5], DESK_Z = CZ - 0.5;
-const DESK_KINDS = ['lattice', 'circuit', 'ast', 'shell'];
+// Un PC par projet hors IQM (le challenge IQM a son trophée), centrés dans le couloir ; DESK_P : indices dans CV.projects
+export const DESK_P = [1, 2, 3], DESK_X = DESK_P.map((_, i) => (CX0 + CX1) / 2 - (i - 1) * 5.5), DESK_Z = CZ - 0.5;
+const DESK_KINDS = ['circuit', 'ast', 'shell'];
 DESK_X.forEach((x, i) => { retroPC(x, DESK_Z, Math.PI, i, DESK_KINDS[i]); addSeg(x - 1.3, CZ - 1.0, x + 1.3, CZ - 1.0, FLOOR + 2); });
 shagRun(CX1 + 0.15, CX0 - 0.35, -CZ + 0.1, CZ - 0.1);   // tout le couloir des projets
 [-1, 1].forEach(s => box(0.12, CH, 0.12, ledBlue, CX1 + 0.1, FLOOR + CH / 2, s * (CZ - 0.06), I));

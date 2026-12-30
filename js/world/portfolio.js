@@ -2,7 +2,7 @@
 import { THREE, C, FLOOR, LAKE, H, HX, HW, RZ, EDU, addCol, animators } from '../core.js';
 import { scene } from '../scene.js';
 import { whiteGloss, canvasTex, rbox } from '../materials.js';
-import { DESK_X, DESK_Z } from './interior.js';
+import { DESK_P, DESK_X, DESK_Z } from './interior.js';
 import { CV } from '../data/cv.js';
 import { cards } from '../cards.js';
 import { addPOI } from '../interact.js';
@@ -48,7 +48,7 @@ export function logoBoard(file, aspect, w, x, y, z, rotY, { postsTo = null, back
 }
 
 // ---------- Projets : un PC rétro par projet dans le couloir ----------
-DESK_X.forEach((x, i) => addPOI({ x, y: FLOOR, z: DESK_Z - 1.6, r: 2.1, label: CV.projects[i].short, labelPos: [x - 0.15, FLOOR + 2.45, DESK_Z - 0.75], facing: Math.PI, open: () => cards.project(i) }));
+DESK_X.forEach((x, i) => addPOI({ x, y: FLOOR, z: DESK_Z - 1.6, r: 2.1, label: CV.projects[DESK_P[i]].short, labelPos: [x - 0.15, FLOOR + 2.45, DESK_Z - 0.75], facing: Math.PI, open: () => cards.project(DESK_P[i]) }));
 
 // ---------- Couloir de la salle des écoles : trophées ICPC (argent) et IQM QEC Challenge (or) ----------
 // Contre le mur du fond (vu de profil), de part et d'autre de l'anneau du drone
