@@ -2,7 +2,7 @@ This portfolio is a small interactive 3D world. Walk around, open the glowing la
 
 Live at **<https://b1l0o.github.io/portfolio/>**.
 
-Built using Claude Code with plain JavaScript ES modules and [three.js](https://threejs.org/) r128 loaded from a CDN. There is no build step and nothing to install.
+Built using Claude Code with plain JavaScript ES modules and [three.js](https://threejs.org/) r128 loaded from a CDN.
 
 ## What's inside
 
