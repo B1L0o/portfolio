@@ -45,22 +45,25 @@ export function tone(freqs, type = 'sine', gap = 0.07, dur = 0.6, vol = 0.12) {
   });
 }
 
-// Bruit de pas : souffle court filtré (le contact) et petit « pop » grave (le corps gélatineux)
-// hard : sol lisse de la maison (plus net) ; sinon herbe ou sable (plus étouffé)
-let noiseBuf = null;
+// Bruit de pas façon vieux jeu 8 bits : « tic » de bruit granuleux (échantillons tenus, comme une puce de console)
+// et petit bip carré, avec deux notes qui alternent d'un pied à l'autre. hard : sol lisse (un cran plus aigu)
+let noiseBuf = null, foot = 0;
 export function step(hard, loud) {
   if (!ac) return;
-  if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.12, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-  // Doux : attaque arrondie, aigus coupés, petit « pouf » plutôt qu'un claquement
-  const t = ac.currentTime, v = (loud ? 0.06 : 0.04) * (0.85 + Math.random() * 0.3);
-  const n = ac.createBufferSource(); n.buffer = noiseBuf; n.playbackRate.value = 0.6 + Math.random() * 0.25;
-  const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = hard ? 900 + Math.random() * 200 : 450 + Math.random() * 150; f.Q.value = 0.5;
-  const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v * 0.7, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
-  n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + 0.12);
-  const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sine';
-  o.frequency.setValueAtTime(hard ? 150 : 120, t); o.frequency.exponentialRampToValueAtTime(hard ? 95 : 75, t + 0.07);
-  og.gain.setValueAtTime(0.0001, t); og.gain.linearRampToValueAtTime(v, t + 0.015); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
-  o.connect(og); og.connect(master); o.start(t); o.stop(t + 0.12);
+  if (!noiseBuf) {
+    noiseBuf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.08), ac.sampleRate);
+    const d = noiseBuf.getChannelData(0), hold = Math.floor(ac.sampleRate / 6000); let v = 0;
+    for (let i = 0; i < d.length; i++) { if (i % hold === 0) v = Math.random() < 0.5 ? -1 : 1; d[i] = v; }
+  }
+  foot ^= 1;
+  const t = ac.currentTime, v = loud ? 0.045 : 0.032;
+  const n = ac.createBufferSource(); n.buffer = noiseBuf; n.playbackRate.value = hard ? 1 : 0.6;
+  const ng = ac.createGain(); ng.gain.setValueAtTime(v * 0.8, t); ng.gain.setValueAtTime(v * 0.4, t + 0.015); ng.gain.setValueAtTime(0, t + 0.035);   // enveloppe en marches, très « puce »
+  n.connect(ng); ng.connect(master); n.start(t); n.stop(t + 0.05);
+  const o = ac.createOscillator(), og = ac.createGain(); o.type = 'square';
+  o.frequency.setValueAtTime((hard ? 196 : 147) * (foot ? 1 : 0.89), t); o.frequency.setValueAtTime((hard ? 131 : 98) * (foot ? 1 : 0.89), t + 0.02);
+  og.gain.setValueAtTime(v * 0.45, t); og.gain.setValueAtTime(v * 0.2, t + 0.02); og.gain.setValueAtTime(0, t + 0.045);
+  o.connect(og); og.connect(master); o.start(t); o.stop(t + 0.05);
 }
 
 // Petite voix « babillage » : syllabes très courtes, voyelles filtrées, intonation qui monte puis retombe
