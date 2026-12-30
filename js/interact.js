@@ -7,12 +7,15 @@ const pois = [];
 
 // ---------- Étiquettes en 3D : pastille de verre épaisse, texte sur les deux faces ----------
 function textTex(text) {
-  return canvasTex(512, 128, g => {
-    g.clearRect(0, 0, 512, 128);
-    g.font = '50px "Varela Round", "Segoe UI", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineWidth = 8; g.strokeStyle = 'rgba(255,255,255,.9)'; g.strokeText(text, 256, 66, 440);
-    g.fillStyle = '#053a70'; g.fillText(text, 256, 66, 440);
+  // Double résolution et filtrage anisotrope : texte net même de près ou vu de biais
+  const t = canvasTex(1024, 256, g => {
+    g.clearRect(0, 0, 1024, 256);
+    g.font = '100px "Varela Round", "Segoe UI", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 16; g.strokeStyle = 'rgba(255,255,255,.9)'; g.strokeText(text, 512, 132, 880);
+    g.fillStyle = '#053a70'; g.fillText(text, 512, 132, 880);
   });
+  t.anisotropy = 8;
+  return t;
 }
 const pill = (() => {
   const w = 1, h = 0.25, r = 0.1, s = new THREE.Shape();

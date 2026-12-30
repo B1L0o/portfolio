@@ -32,14 +32,14 @@ export function pruneShadows() {
   });
 }
 
-// ---------- 3. Résolution adaptative : vise 55–60 images/s, entre 0,7× et la résolution maximale ----------
+// ---------- 3. Résolution adaptative : vise 55–60 images/s, entre 1× (jamais flou) et la résolution maximale ----------
 const res = { ratio: renderer.getPixelRatio(), t: 0, n: 0 };
 function adapt(dt) {
   res.t += dt; res.n++;
   if (res.t < 1) return;
   const fps = res.n / res.t, max = perf.lite ? 1 : Math.min(devicePixelRatio, 1.5);
   let r = Math.min(res.ratio, max);
-  if (fps < 50) r = Math.max(0.7, r - 0.1); else if (fps > 58) r = Math.min(max, r + 0.05);
+  if (fps < 50) r = Math.max(1, r - 0.1); else if (fps > 58) r = Math.min(max, r + 0.05);
   if (Math.abs(r - renderer.getPixelRatio()) > 0.01) { renderer.setPixelRatio(r); renderer.setSize(innerWidth, innerHeight); }
   res.ratio = r; res.t = res.n = 0;
 }
