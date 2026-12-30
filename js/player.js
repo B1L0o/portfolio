@@ -4,7 +4,7 @@ import { scene, camera } from './scene.js';
 import { sphereGeo, shine } from './materials.js';
 import { spawnBubble, bubbleBurst } from './bubbles.js';
 import { ripple } from './splash.js';
-import { bloop, babble } from './audio.js';
+import { bloop, babble, step } from './audio.js';
 import { input } from './input.js';
 import { tint, layered } from './jelly.js';
 import { addGear } from './gear.js';
@@ -116,7 +116,10 @@ export function updateFoot(dt, mv, camYaw) {
     const d = wrap(Math.atan2(P.vx, P.vz) - P.face);
     P.face += d * damp(fast ? 7 : 5.5, dt);
     P.lean += (clamp(d, -1, 1) * 0.3 * Math.min(hv / 8, 1) - P.lean) * damp(6, dt);
+    const k0 = Math.floor(P.phase / Math.PI);
     P.phase += dt * hv * 1.2;
+    // Un pas à chaque demi-cycle de la foulée (un pied au sol), sauf en l'air ou à la nage
+    if (Math.floor(P.phase / Math.PI) !== k0 && P.grounded && !swim) step(!!zoneAt(P.pos.x, P.pos.z) || Math.hypot(P.pos.x, P.pos.z) < 28, fast);
   } else {
     P.lean *= 1 - Math.min(1, dt * 6);
     // Retour en douceur à la pose de repos : on vise le multiple de π le plus proche

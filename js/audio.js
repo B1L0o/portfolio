@@ -45,6 +45,23 @@ export function tone(freqs, type = 'sine', gap = 0.07, dur = 0.6, vol = 0.12) {
   });
 }
 
+// Bruit de pas : souffle court filtré (le contact) et petit « pop » grave (le corps gélatineux)
+// hard : sol lisse de la maison (plus net) ; sinon herbe ou sable (plus étouffé)
+let noiseBuf = null;
+export function step(hard, loud) {
+  if (!ac) return;
+  if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.12, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const t = ac.currentTime, v = (loud ? 0.11 : 0.07) * (0.85 + Math.random() * 0.3);
+  const n = ac.createBufferSource(); n.buffer = noiseBuf; n.playbackRate.value = 0.8 + Math.random() * 0.4;
+  const f = ac.createBiquadFilter(); f.type = hard ? 'bandpass' : 'lowpass'; f.frequency.value = hard ? 2200 + Math.random() * 600 : 700 + Math.random() * 300; f.Q.value = hard ? 1.2 : 0.7;
+  const g = ac.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + (hard ? 0.05 : 0.09));
+  n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + 0.12);
+  const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sine';
+  o.frequency.setValueAtTime(hard ? 190 : 150, t); o.frequency.exponentialRampToValueAtTime(hard ? 110 : 85, t + 0.06);
+  og.gain.setValueAtTime(v * 0.9, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+  o.connect(og); og.connect(master); o.start(t); o.stop(t + 0.09);
+}
+
 // Petite voix « babillage » : syllabes très courtes, voyelles filtrées, intonation qui monte puis retombe
 export function babble(n = 7, base = 520) {
   if (!ac) initAudio();   // le salut peut être le tout premier geste de la page
