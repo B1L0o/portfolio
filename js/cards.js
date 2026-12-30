@@ -33,8 +33,12 @@ export const cards = {
     const a = CV.awards[0];
     return {
       title: a.name,
-      html: `<p class="badge">★ ${a.detail}</p>${meta(a.dates, 'Honolulu, during my exchange semester at Hawaii Pacific University')}`
+      html: `${logo('icpc.png')}<p class="badge">★ ${a.detail}</p>${meta(a.dates, 'Honolulu, during my exchange semester at Hawaii Pacific University')}`
     };
+  },
+  iqm: () => {
+    const p = CV.projects[0];
+    return { title: 'IQM QEC Challenge', html: `${logo(p.logo)}<p class="badge">★ ${p.badge}</p>${meta(p.team, p.dates)}${list(p.points)}${chips(p.stack)}` };
   },
   interests: () => ({
     title: 'Off the keyboard',

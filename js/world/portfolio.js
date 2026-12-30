@@ -1,9 +1,8 @@
 // Contenu du portfolio placé dans le monde : accueil, projets, expérience, distinctions
-import { THREE, C, FLOOR, LAKE, H, addCol, animators } from '../core.js';
+import { THREE, C, FLOOR, LAKE, H, HX, HW, RZ, EDU, addCol, animators } from '../core.js';
 import { scene } from '../scene.js';
 import { whiteGloss, canvasTex, rbox } from '../materials.js';
 import { DESK_X, DESK_Z } from './interior.js';
-import { BA, bp } from './beach.js';
 import { CV } from '../data/cv.js';
 import { cards } from '../cards.js';
 import { addPOI } from '../interact.js';
@@ -51,17 +50,24 @@ export function logoBoard(file, aspect, w, x, y, z, rotY, { postsTo = null, back
 // ---------- Projets : un PC rétro par projet dans le couloir ----------
 DESK_X.forEach((x, i) => addPOI({ x, y: FLOOR, z: DESK_Z - 1.6, r: 2.1, label: CV.projects[i].short, labelPos: [x - 0.15, FLOOR + 2.45, DESK_Z - 0.75], facing: Math.PI, open: () => cards.project(i) }));
 
-// ---------- Hawaï : trophée ICPC (médaille d'argent) au pied de l'Aloha Tower ----------
-{
-  const [tx, tz] = bp(BA + 1.5, LAKE.r + 6), ty = H(tx, tz);   // près de l'Aloha Tower
-  const silver = new THREE.MeshPhysicalMaterial({ color: C(0xe8f0f8), metalness: 0.9, roughness: 0.08, clearcoat: 1 });
-  const p = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.6, 1.0, 28), whiteGloss); p.position.set(tx, ty + 0.5, tz); p.castShadow = true; scene.add(p);
+// ---------- Couloir de la salle des écoles : trophées ICPC (argent) et IQM QEC Challenge (or) ----------
+// Contre le mur du fond (vu de profil), de part et d'autre de l'anneau du drone
+function trophy(x, z, color, label, open) {
+  // Peu métallique (l'intérieur se reflète mal) mais brillant et légèrement lumineux : l'argent et l'or se lisent bien
+  const metal = new THREE.MeshPhysicalMaterial({ color: C(color), metalness: 0.45, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, emissive: C(color), emissiveIntensity: 0.22, envMapIntensity: 1.4 });
+  const y = FLOOR + 0.1;
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 0.9, 28), whiteGloss); p.position.set(x, y + 0.45, z); p.castShadow = true; scene.add(p);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.06, 28), new THREE.MeshBasicMaterial({ color: C(0x22b8ff) })); band.position.set(x, y + 0.8, z); scene.add(band);
   const cup = new THREE.Mesh(new THREE.LatheGeometry([
     new THREE.Vector2(0.001, 0), new THREE.Vector2(0.28, 0), new THREE.Vector2(0.08, 0.12), new THREE.Vector2(0.06, 0.4),
     new THREE.Vector2(0.18, 0.5), new THREE.Vector2(0.34, 0.75), new THREE.Vector2(0.38, 1.05), new THREE.Vector2(0.34, 1.07)
-  ], 32), silver);
-  cup.position.set(tx, ty + 1.0, tz); cup.castShadow = true; scene.add(cup);
-  [-1, 1].forEach(s => { const h = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 8, 20), silver); h.position.set(tx + s * 0.4, ty + 1.75, tz); h.rotation.y = Math.PI / 2; scene.add(h); });
-  addCol(tx, tz, 0.7, ty + 2.2);
-  addPOI({ x: tx, y: ty, z: tz, r: 3, label: 'ICPC · Silver', labelPos: [tx, ty + 2.9, tz], open: cards.icpc });
+  ], 32), metal);
+  cup.position.set(x, y + 0.9, z); cup.castShadow = true; scene.add(cup);
+  [-1, 1].forEach(s => { const h = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 8, 20), metal); h.position.set(x, y + 1.65, z + s * 0.4); scene.add(h); });
+  const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.12), metal); star.position.set(x, y + 2.12, z); scene.add(star);
+  animators.push(t => { star.rotation.y = t * 1.5; });
+  addCol(x, z, 0.6, y + 2.2);
+  addPOI({ x: x + 1.4, y: FLOOR, z, r: 1.9, label, labelPos: [x, FLOOR + 3.0, z], size: 1.5, facing: Math.PI / 2, open });
 }
+trophy(HX - HW + 0.8, RZ + 2.6, 0xe8f0f8, 'ICPC · Silver', cards.icpc);
+trophy(HX - HW + 0.8, EDU.z0 - 2.6, 0xffcc33, 'IQM QEC · 1st place', cards.iqm);
