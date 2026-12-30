@@ -22,6 +22,7 @@ import './world/shop.js';
 import './world/edu.js';
 import './world/space.js';
 import './world/floors.js';
+import './world/doors.js';
 import './world/rounding.js';
 import './world/teleport.js';
 import { TOWER } from './world/aloha.js';
