@@ -1,23 +1,8 @@
-# Robin Paulik — interactive 3D portfolio
-
-My portfolio as a small interactive 3D world. Walk around, open the glowing labels and read about my projects, experience, education and awards, each in its own room. A few mini-games sit along the way. A plain-text résumé is one click away for anyone who would rather not play.
+This portfolio is a small interactive 3D world. Walk around, open the glowing labels and read about my projects, experience, education and awards, each in its own room. A few mini-games sit along the way. A plain-text résumé is one click away for anyone who would rather not play.
 
 Live at **<https://b1l0o.github.io/portfolio/>**.
 
 Built using Claude Code with plain JavaScript ES modules and [three.js](https://threejs.org/) r128 loaded from a CDN. There is no build step and nothing to install.
-
-## Run it locally
-
-The site uses ES modules, so browsers won't load it straight from the file system (`file://`). Serve the folder over HTTP instead:
-
-```bash
-cd portfolio
-python3 -m http.server 8000
-```
-
-Then open <http://localhost:8000> in a recent desktop or mobile browser.
-
-Any static server works, for example `npx serve .`. An internet connection is needed for three.js (cdnjs/jsDelivr) and the Google Fonts.
 
 ## What's inside
 
