@@ -166,15 +166,6 @@ addRect(ST);
   amp(x, z, -Math.PI / 2, 1.3, 0.5, 0.75, ST.top + 2.64);
   addCol(x, z, 0.9, FLOOR + 3.6);
 });
-const bannerTex = canvasTex(1024, 256, g => {
-  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#0a2a66'); gr.addColorStop(1, '#0050c0');
-  g.fillStyle = gr; g.fillRect(0, 0, 1024, 256);
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '130px "Varela Round", "Segoe UI", sans-serif';
-  g.shadowColor = '#5cf0ff'; g.shadowBlur = 30; g.fillStyle = '#c8ffff'; g.fillText('LIVE STAGE', 512, 120);
-  g.shadowBlur = 0; g.fillStyle = '#9cff2a'; g.font = '40px "Istok Web", "Segoe UI", sans-serif'; g.fillText('grab the guitar · play the riff', 512, 215);
-});
-const banner = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.6), new THREE.MeshBasicMaterial({ map: bannerTex }));
-banner.rotation.y = -Math.PI / 2; banner.position.set(x1 - 0.2, FLOOR + 4.3, cz); shop.add(banner);
 // Faisceaux de projecteurs vers la scène
 const beamMat = new THREE.MeshBasicMaterial({ color: C(0x8fe6ff), transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
 [27.5, 30, 32.5].forEach(z => {

@@ -45,6 +45,25 @@ export function tone(freqs, type = 'sine', gap = 0.07, dur = 0.6, vol = 0.12) {
   });
 }
 
+// Petite voix « babillage » : syllabes très courtes, voyelles filtrées, intonation qui monte puis retombe
+export function babble(n = 7, base = 520) {
+  if (!ac) initAudio();   // le salut peut être le tout premier geste de la page
+  if (!ac) return;
+  const t0 = ac.currentTime + 0.02, vowels = [[700, 1200], [400, 2000], [300, 2400], [500, 900], [600, 1700]];
+  for (let i = 0; i < n; i++) {
+    const t = t0 + i * 0.085, f = base * (1 + 0.25 * Math.sin(i / (n - 1) * Math.PI)) * (0.88 + Math.random() * 0.24);
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'square'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.12, t + 0.06);
+    // Deux formants de la voyelle tirée au hasard : donne le côté « parole » plutôt qu'un simple bip
+    const [f1, f2] = vowels[Math.floor(Math.random() * vowels.length)];
+    const b1 = ac.createBiquadFilter(), b2 = ac.createBiquadFilter(); b1.type = b2.type = 'bandpass';
+    b1.frequency.value = f1; b2.frequency.value = f2; b1.Q.value = 6; b2.Q.value = 8;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    o.connect(b1); o.connect(b2); b1.connect(g); b2.connect(g); g.connect(master);
+    o.start(t); o.stop(t + 0.08);
+  }
+}
+
 export function bloop(f0 = 320, f1 = 720, vol = 0.08, dur = 0.2) {
   if (!ac) return;
   const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;

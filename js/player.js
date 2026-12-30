@@ -4,7 +4,7 @@ import { scene, camera } from './scene.js';
 import { sphereGeo, shine } from './materials.js';
 import { spawnBubble, bubbleBurst } from './bubbles.js';
 import { ripple } from './splash.js';
-import { bloop } from './audio.js';
+import { bloop, babble } from './audio.js';
 import { input } from './input.js';
 import { tint, layered } from './jelly.js';
 import { addGear } from './gear.js';
@@ -178,6 +178,7 @@ const wave = { t: 0, s: 0, v: 0, face: 0 };
 export function startWave() {
   if (wave.t > 0) return;
   wave.t = 2.1; P.sqv += 4; P.vx = P.vz = 0;   // Lumo s'arrête pour saluer
+  babble();   // « Hi ! » à la manière des petits habitants qui babillent
   wave.face = Math.atan2(camera.position.x - P.pos.x, camera.position.z - P.pos.z);   // se tourne vers la caméra
 }
 addEventListener('keydown', e => { if (e.code === 'KeyG' && !e.repeat && !e.target.closest?.('input, textarea')) startWave(); });
