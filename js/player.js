@@ -177,12 +177,12 @@ const hiTag = makeLabel('Hi! 👋');
 const wave = { t: 0, s: 0, v: 0, face: 0 };
 export function startWave() {
   if (wave.t > 0) return;
-  wave.t = 2.1; P.sqv += 4;
+  wave.t = 2.1; P.sqv += 4; P.vx = P.vz = 0;   // Lumo s'arrête pour saluer
   wave.face = Math.atan2(camera.position.x - P.pos.x, camera.position.z - P.pos.z);   // se tourne vers la caméra
 }
 addEventListener('keydown', e => { if (e.code === 'KeyG' && !e.repeat && !e.target.closest?.('input, textarea')) startWave(); });
-function waveAnim(dt, t, moving) {
-  if (moving) wave.t = Math.min(wave.t, 0);   // on repart : le salut s'arrête
+export const isWaving = () => wave.t > 0;
+function waveAnim(dt, t) {
   wave.t -= dt;
   const on = wave.t > 0;
   // Bulle « Hi! » au-dessus de la tête, avec un petit rebond
@@ -236,7 +236,7 @@ export function animateLumo(dt, t, { moving, fast, riding, roll = 0, crouch = 0,
   armR.rotation.z += (up - armR.rotation.z) * damp(10, dt);
   body.rotation.set(fast ? 0.18 : 0.06 * Math.min(Math.hypot(P.vx, P.vz) / 7, 1), 0, -P.lean);
   lumo.position.copy(P.pos); lumo.rotation.y = P.face;
-  waveAnim(dt, t, moving);
+  waveAnim(dt, t);
   const gy = Math.max(floorAt(P.pos.x, P.pos.z, P.pos.y).f, 0.01);
   blob.position.set(P.pos.x, gy + 0.12, P.pos.z);
   blob.scale.setScalar(1 / (1 + (P.pos.y - gy) * 0.25));
