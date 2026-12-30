@@ -46,23 +46,37 @@ export const cards = {
   })
 };
 
-// Version texte complète, lisible sans jouer
+// Version texte complète, lisible sans jouer : en-tête en bandeau, colonne principale en frise, colonne latérale
 export function resumeHTML() {
-  const sec = (t, body) => `<section><h2>${t}</h2>${body}</section>`;
-  const item = (title, right, sub, body) => `<div class="item"><div class="ih"><strong>${title}</strong><span>${right}</span></div>${sub ? `<div class="sub">${sub}</div>` : ''}${body}</div>`;
+  const sec = (icon, t, body) => `<section><h2><span aria-hidden="true">${icon}</span>${t}</h2>${body}</section>`;
+  const item = (title, date, sub, body, badge = '') =>
+    `<div class="rv-item"><div class="rv-ih"><strong>${title}</strong><span class="rv-date">${date}</span></div>` +
+    `${badge ? `<span class="rv-badge">★ ${badge}</span>` : ''}${sub ? `<div class="rv-sub">${sub}</div>` : ''}${body}</div>`;
+  const tags = arr => `<div class="rv-tags">${arr.map(x => `<span>${x}</span>`).join('')}</div>`;
+  const c = CV.contact;
   return `
-    <header>
+    <header class="rv-head">
       <h1>${CV.name}</h1>
-      <p class="lead">${CV.tagline}</p>
-      <p class="meta">${CV.location}</p>
-      ${links()}
+      <p class="rv-tag">${CV.tagline}</p>
+      <p class="rv-loc">${CV.location}</p>
+      <div class="rv-links">
+        <span class="rv-pill"><span class="v">${c.email}</span><button type="button" class="mini" data-copy="${c.email}">Copy</button></span>
+        <a class="rv-pill" href="${c.linkedin}" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="rv-pill" href="${c.github}" target="_blank" rel="noopener">GitHub</a>
+        <a class="rv-pill rv-pdf" href="CV.pdf" target="_blank" rel="noopener">PDF ↓</a>
+      </div>
     </header>
-    ${sec('Education', CV.education.map(s => item(s.school, s.dates, `${s.degree} · ${s.place}`, list(s.points))).join(''))}
-    ${sec('Experience', CV.experience.map(j => item(j.role, j.dates, `${j.org} · ${j.place}`, list(j.points))).join(''))}
-    ${sec('Projects', CV.projects.map(p => item(p.name + (p.badge ? ` (${p.badge})` : ''), p.dates, `${p.stack.join(', ')} · ${p.team.toLowerCase()}`, list(p.points))).join(''))}
-    ${sec('Technical skills', Object.entries(CV.skills).map(([k, arr]) => `<p><strong>${k}:</strong> ${arr.join(', ')}</p>`).join(''))}
-    ${sec('Awards & additional information',
-      CV.awards.map(a => `<p><strong>${a.name}:</strong> ${a.detail} (${a.dates})</p>`).join('') +
-      `<p><strong>Languages:</strong> ${CV.languages.join(', ')}</p><p><strong>Interests:</strong> ${CV.interests.join(', ')}</p>`)}
-    <p class="pdf"><a href="CV.pdf" target="_blank" rel="noopener">Open the PDF version</a></p>`;
+    <div class="rv-grid">
+      <div class="rv-main">
+        ${sec('🎓', 'Education', CV.education.map(e => item(e.school, e.dates, `${e.degree} · ${e.place}`, list(e.points))).join(''))}
+        ${sec('💼', 'Experience', CV.experience.map(j => item(j.role, j.dates, `${j.org} · ${j.place}`, list(j.points))).join(''))}
+        ${sec('🧪', 'Projects', CV.projects.map(p => item(p.name, p.dates, `${p.team} · ${p.stack.join(', ')}`, list(p.points), p.badge)).join(''))}
+      </div>
+      <aside class="rv-side">
+        ${sec('🛠️', 'Skills', Object.entries(CV.skills).map(([k, arr]) => `<h3>${k}</h3>${tags(arr)}`).join(''))}
+        ${sec('🏆', 'Awards', CV.awards.map(a => `<div class="rv-award"><strong>${a.name}</strong><span>${a.detail}</span><span class="rv-date">${a.dates}</span></div>`).join(''))}
+        ${sec('🌍', 'Languages', tags(CV.languages))}
+        ${sec('🎸', 'Interests', tags(CV.interests))}
+      </aside>
+    </div>`;
 }

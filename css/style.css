@@ -203,21 +203,50 @@ kbd { font: 700 11px var(--body); padding: 2px 6px; border-radius: 6px; backgrou
 .close { flex: none; width: 34px; height: 34px; border-radius: 50%; font-size: 20px; line-height: 1; }
 .mini { padding: 3px 10px; border-radius: 999px; font: 12px var(--body); }
 
-/* Version texte du CV */
+/* Version texte du CV : feuille blanche, bandeau bleu, frise à gauche, compétences à droite */
 .overlay.scroll { place-items: start center; overflow-y: auto; padding-block: 24px; }
-.resume { position: relative; width: 100%; max-width: 760px; padding: 28px 32px; line-height: 1.5; user-select: text; -webkit-user-select: text; }
-.resume h1 { margin: 0; font: 36px var(--display); color: var(--aqua-deep); }
-.resume h2 { margin: 22px 0 8px; padding-bottom: 4px; font: 14px var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--aqua-deep); border-bottom: 1px solid #9fd6f5; }
-.resume .item { margin: 10px 0; }
-.resume .ih { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.resume .ih span, .resume .sub { font-size: 13px; color: #2a6fb0; }
-.resume p { margin: 4px 0; }
-.resume .pdf { margin-top: 20px; }
-.resume .close { position: absolute; top: 14px; right: 14px; }
+.resume { position: relative; width: 100%; max-width: 920px; overflow: hidden; border-radius: 26px; background: #fbfdff; color: #15263a; line-height: 1.55; font-size: 15px;
+  box-shadow: 0 30px 80px rgba(0,40,110,.45), 0 0 0 1px rgba(255,255,255,.8); user-select: text; -webkit-user-select: text; }
+.resume .close { position: absolute; top: 16px; right: 16px; z-index: 2; width: 40px; height: 40px; font-size: 22px; box-shadow: 0 4px 12px rgba(0,60,160,.35); }
+.rv-head { position: relative; padding: 30px 36px 24px; color: #fff; background: linear-gradient(180deg, #6fd8ff 0%, #1aa4ff 48%, #0a7ae0 52%, #2ab8ff 100%); }
+.rv-head::before { content: ""; position: absolute; left: 3%; right: 3%; top: 4px; height: 45%; border-radius: 22px 22px 60% 60% / 22px 22px 30px 30px; background: linear-gradient(rgba(255,255,255,.6), rgba(255,255,255,0)); pointer-events: none; }
+.rv-head > * { position: relative; }
+.rv-head h1 { margin: 0; font: 40px/1.1 var(--display); text-shadow: 0 2px 6px rgba(0,50,120,.35); }
+.rv-tag { margin: 6px 0 2px; font: 18px var(--display); }
+.rv-loc { margin: 0; font-size: 14px; opacity: .92; }
+.rv-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.rv-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font: 14px var(--display); color: #0a4fa8; text-decoration: none; background: rgba(255,255,255,.92); box-shadow: 0 2px 8px rgba(0,50,120,.25); }
+.rv-pill .v { font-weight: 700; }
+.rv-pill .mini { padding: 2px 9px; }
+.rv-pdf { color: #fff; background: linear-gradient(180deg, #8cf26a, #3ec81a); text-shadow: 0 1px 1px rgba(0,60,0,.4); }
+.rv-grid { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 8px 32px; padding: 10px 36px 32px; }
+.resume section { margin-top: 18px; }
+.resume h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding-bottom: 6px; font: 15px var(--display); letter-spacing: .1em; text-transform: uppercase; color: #0062e0; border-bottom: 2px solid #c9e9fb; }
+.resume h3 { margin: 12px 0 6px; font: 12px var(--display); letter-spacing: .08em; text-transform: uppercase; color: #3d7fc0; }
+.rv-main .rv-item { position: relative; margin: 0 0 16px; padding-left: 20px; border-left: 2px solid #d4ecfb; }
+.rv-main .rv-item::before { content: ""; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #c8ff9a, #3ec81a); box-shadow: 0 0 0 3px #fbfdff; }
+.rv-ih { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.rv-ih strong { font-size: 16.5px; color: #0b2a4f; }
+.rv-date { flex: none; font-size: 12.5px; color: #1a6fc0; background: #e6f4fe; padding: 2px 10px; border-radius: 999px; }
+.rv-sub { margin-top: 2px; font-size: 14px; color: #4a6a8a; }
+.rv-badge { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #6a4a00; background: linear-gradient(#ffe68a, #ffc21a); }
+.resume ul { margin: 6px 0 0; padding-left: 18px; }
+.resume li { margin: 3px 0; }
+.resume li::marker { color: #3ec81a; }
+.rv-side { padding-left: 24px; border-left: 1px solid #e3f1fb; }
+.rv-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.rv-tags span { padding: 3px 10px; border-radius: 999px; font-size: 13px; color: #0b3a6a; background: #eef7fe; border: 1px solid #cfe8fa; }
+.rv-award { display: grid; gap: 4px; justify-items: start; font-size: 14px; }
+.rv-award strong { color: #0b2a4f; }
+@media (max-width: 760px) {
+  .rv-grid { grid-template-columns: 1fr; padding: 6px 20px 24px; }
+  .rv-side { padding-left: 0; border-left: 0; }
+  .rv-head { padding: 24px 20px 20px; }
+  .rv-head h1 { font-size: 32px; }
+}
 
 @media (max-width: 640px) {
   #nav { left: max(16px, env(safe-area-inset-left, 0px)); transform: none; max-width: calc(100vw - 100px); }
-  .resume { padding: 22px 18px; }
 }
 .panel-body .logo { float: right; height: 84px; max-width: 220px; object-fit: contain; margin: 0 0 14px 22px; padding: 10px 14px; border-radius: 18px; background: #fff; border: 1px solid #d6eefb; box-shadow: 0 6px 18px rgba(0,90,180,.18); }
 @media (max-width: 640px) { .panel-body .logo { float: none; display: block; height: 60px; margin: 0 0 12px; } }
