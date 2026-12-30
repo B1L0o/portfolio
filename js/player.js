@@ -181,7 +181,9 @@ export function startWave() {
   wave.face = Math.atan2(camera.position.x - P.pos.x, camera.position.z - P.pos.z);   // se tourne vers la caméra
 }
 addEventListener('keydown', e => { if (e.code === 'KeyG' && !e.repeat && !e.target.closest?.('input, textarea')) startWave(); });
-export const isWaving = () => wave.t > 0;
+// Lumo s'arrête au début du salut (0,6 s), puis on peut repartir : bouger interrompt le geste
+export const waveLock = () => wave.t > 2.1 - 0.6;
+export const stopWave = () => { if (wave.t > 0) wave.t = 0; };
 function waveAnim(dt, t) {
   wave.t -= dt;
   const on = wave.t > 0;

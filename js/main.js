@@ -30,7 +30,7 @@ import { updateSplash } from './splash.js';
 import { isRiffing, exitRiff, updateRiff, riffPose, STAGE_FRONT } from './riff.js';
 import { isFlightOn, exitFlight, updateFlight, renderFlight } from './flight.js';
 import { STAGE } from './world/shop.js';
-import { P, SPAWN, updateFoot, animateLumo, updateFPArms, isWaving } from './player.js';
+import { P, SPAWN, updateFoot, animateLumo, updateFPArms, waveLock, stopWave } from './player.js';
 import { B, isRiding, updateBoard, idleBoard, placeBoard, mountBoard, dismountBoard, updateBoardTag, boardTagShown } from './board.js';
 import { rig, updateCamera, snapCamera, controlsPaused } from './camera.js';
 import { nearestPOI, updateLabels, openCard, closeCard, isCardOpen } from './interact.js';
@@ -158,8 +158,9 @@ function frame() {
       if (!perf.lite && fps.n / fps.t < 28) { setLite(true); $('welLite').checked = true; toast('Lite mode on for smoother performance'); }
     }
   }
-  const waving = isWaving() && !isRiding();   // pendant le salut, Lumo reste sur place
+  const waving = waveLock() && !isRiding();   // début du salut : Lumo reste sur place
   const mv = paused || counting || waving || controlsPaused() ? { ix: 0, iy: 0, sprint: false } : readMove();
+  if (!waving && (Math.hypot(mv.ix, mv.iy) > 0.1 || input.jump)) stopWave();   // ensuite, bouger interrompt le salut
   if (paused || counting || waving) { input.jump = false; input.roll = 0; input.mount = false; }
 
   let st = { moving: false, fast: false, speed: 0 };
