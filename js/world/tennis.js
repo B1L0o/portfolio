@@ -15,7 +15,7 @@ import { howTo } from '../intro.js';
 
 const { x0, x1, z0, z1, h: TH, door } = TENNIS, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, T = 0.3;
 const room = new THREE.Group(); scene.add(room);
-regCull(room, { box: { x0, x1, z0, z1: SHOP.z1, m: 12 } });   // visible depuis le magasin et ses abords
+regCull(room, { box: { x0, x1, z0, z1: SHOP.z1, m: 80 } });   // visible de partout dans la maison
 const S = { parent: room }, SC = { parent: room, cast: true };
 const wallIn = new THREE.MeshPhysicalMaterial({ color: C(0xeef9ff), roughness: 0.15, clearcoat: 1, emissive: C(0xe2f4ff), emissiveIntensity: 0.18 });
 const lightMat = new THREE.MeshBasicMaterial({ color: C(0xf2fdff) });

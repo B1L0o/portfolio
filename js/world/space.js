@@ -13,7 +13,7 @@ import { CV } from '../data/cv.js';
 const { x0, x1, z0, z1, h: EH } = EXP;
 const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
 const room = new THREE.Group(); scene.add(room);
-const XBOX = { box: { ...EXP, m: 30 } }; regCull(room, XBOX);
+const XBOX = { box: { ...EXP, m: 80 } }; regCull(room, XBOX);
 const S = { parent: room }, SC = { parent: room, cast: true };
 const neon = new THREE.MeshBasicMaterial({ color: C(0x5cf0ff) });
 const chrome = new THREE.MeshPhysicalMaterial({ color: C(0xe4eef6), metalness: 0.8, roughness: 0.12, clearcoat: 1 });
