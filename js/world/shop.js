@@ -17,7 +17,7 @@ const addCol = (x, z, r, top) => addColW(...W(x, z), r, top);
 const addRect = (q) => { const [ax, az] = W(q.x0, q.z0), [bx, bz] = W(q.x1, q.z1); rects.push({ x0: Math.min(ax, bx), x1: Math.max(ax, bx), z0: Math.min(az, bz), z1: Math.max(az, bz), top: q.top }); };
 const shop = new THREE.Group(); shop.rotation.y = Math.PI / 2; shop.position.set(HX - cz, 0, SHOP.z1 + x0); scene.add(shop);
 const S = { parent: shop }, SC = { parent: shop, cast: true };
-regCull(shop, { box: { x0: SHOP.x0, x1: SHOP.x1, z0: TENNIS.z0, z1: SHOP.z1, m: 8 } });
+regCull(shop, { box: { x0: SHOP.x0, x1: SHOP.x1, z0: TENNIS.z0, z1: SHOP.z1, m: 30 } });
 
 const wallIn = new THREE.MeshPhysicalMaterial({ color: C(0xeaf8ff), roughness: 0.15, clearcoat: 1, emissive: C(0xe2f4ff), emissiveIntensity: 0.18 });
 const lime = new THREE.MeshPhysicalMaterial({ color: C(0x3ee81a), roughness: 0.1, clearcoat: 1, emissive: C(0x3ee81a), emissiveIntensity: 0.1 });

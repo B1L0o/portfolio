@@ -15,7 +15,7 @@ import { howTo, countdown } from '../intro.js';
 const { x0, x1, z0, z1, h: EH } = EDU;
 const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
 const room = new THREE.Group(); scene.add(room);
-const EBOX = { box: { ...EDU, m: 8 } }; regCull(room, EBOX);
+const EBOX = { box: { ...EDU, m: 30 } }; regCull(room, EBOX);
 const S = { parent: room }, SC = { parent: room, cast: true };
 
 const wallIn = new THREE.MeshPhysicalMaterial({ color: C(0xf2fbff), roughness: 0.15, clearcoat: 1, emissive: C(0xe8f6ff), emissiveIntensity: 0.15 });

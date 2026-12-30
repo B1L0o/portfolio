@@ -7,7 +7,7 @@ import { lumo } from './player.js';
 // ---------- 1. Masquage progressif ----------
 // Dans le bâtiment (dans une zone), le décor extérieur est caché ; dehors, il n'est dessiné qu'à portée de la caméra.
 // Une salle est dessinée quand on est dehors (on voit sa coque) ou à moins de box.m mètres d'elle (vue par la porte).
-const DRAW = 70;   // distance d'affichage du décor extérieur, au-delà de son rayon
+const DRAW = 110;   // distance d'affichage du décor extérieur, au-delà de son rayon
 const inBox = (b, x, z) => x > b.x0 - b.m && x < b.x1 + b.m && z > b.z0 - b.m && z < b.z1 + b.m;
 function cull(px, pz, inside) {
   const cx = camera.position.x, cz = camera.position.z;
