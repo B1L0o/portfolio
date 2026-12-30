@@ -20,7 +20,7 @@ export const CV = {
       ]
     },
     {
-      short: 'Boston University', logo: 'bu.png', logoAspect: 1000 / 607, school: 'Boston University (Metropolitan College)', place: 'Boston, MA, USA', dates: 'Jan. 2027 – Aug. 2027 (expected)',
+      short: 'Boston University', logo: 'bu.png', logoAspect: 1000 / 607, school: 'Boston University', place: 'Boston, MA, USA', dates: 'Jan. 2027 – Aug. 2027 (expected)',
       degree: 'M.S. in Computer Science, AI & Machine Learning Concentration',
       points: ['Planned coursework: Advanced ML & Neural Networks, Generative AI, Deep Reinforcement Learning']
     },
