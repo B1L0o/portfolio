@@ -52,22 +52,33 @@ DESK_X.forEach((x, i) => addPOI({ x, y: FLOOR, z: DESK_Z - 1.6, r: 2.1, label: C
 
 // ---------- Couloir de la salle des écoles : trophées ICPC (argent) et IQM QEC Challenge (or) ----------
 // Contre le mur du fond (vu de profil), de part et d'autre de l'anneau du drone
-function trophy(x, z, color, label, open) {
-  // Peu métallique (l'intérieur se reflète mal) mais brillant et légèrement lumineux : l'argent et l'or se lisent bien
-  const metal = new THREE.MeshPhysicalMaterial({ color: C(color), metalness: 0.45, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, emissive: C(color), emissiveIntensity: 0.22, envMapIntensity: 1.4 });
-  const y = FLOOR + 0.1;
-  const p = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 0.9, 28), whiteGloss); p.position.set(x, y + 0.45, z); p.castShadow = true; scene.add(p);
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.06, 28), new THREE.MeshBasicMaterial({ color: C(0x22b8ff) })); band.position.set(x, y + 0.8, z); scene.add(band);
-  const cup = new THREE.Mesh(new THREE.LatheGeometry([
-    new THREE.Vector2(0.001, 0), new THREE.Vector2(0.28, 0), new THREE.Vector2(0.08, 0.12), new THREE.Vector2(0.06, 0.4),
-    new THREE.Vector2(0.18, 0.5), new THREE.Vector2(0.34, 0.75), new THREE.Vector2(0.38, 1.05), new THREE.Vector2(0.34, 1.07)
-  ], 32), metal);
-  cup.position.set(x, y + 0.9, z); cup.castShadow = true; scene.add(cup);
-  [-1, 1].forEach(s => { const h = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 8, 20), metal); h.position.set(x, y + 1.65, z + s * 0.4); scene.add(h); });
-  const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.12), metal); star.position.set(x, y + 2.12, z); scene.add(star);
-  animators.push(t => { star.rotation.y = t * 1.5; });
-  addCol(x, z, 0.6, y + 2.2);
-  addPOI({ x: x + 1.4, y: FLOOR, z, r: 1.9, label, labelPos: [x, FLOOR + 3.0, z], size: 1.5, facing: Math.PI / 2, open });
+function trophy(x, z, color, label, plate, open) {
+  const metal = new THREE.MeshPhysicalMaterial({ color: C(color), metalness: 0.45, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04, emissive: C(color), emissiveIntensity: 0.22, envMapIntensity: 1.5 });
+  const g = new THREE.Group(); g.position.set(x, FLOOR + 0.1, z); scene.add(g);
+  // Socle arrondi blanc, liseré lumineux et plaque gravée tournée vers le couloir (+x)
+  const base = new THREE.Mesh(rbox(0.7, 0.62, 0.7, 0.1), whiteGloss); base.position.y = 0.31; base.castShadow = true; g.add(base);
+  const led = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.035, 0.72), new THREE.MeshBasicMaterial({ color: C(0x22b8ff) })); led.position.y = 0.56; g.add(led);
+  const tex = canvasTex(256, 96, c => {
+    const gr = c.createLinearGradient(0, 0, 0, 96); gr.addColorStop(0, '#fdfdfd'); gr.addColorStop(1, '#dfe8ee'); c.fillStyle = gr; c.fillRect(0, 0, 256, 96);
+    c.strokeStyle = '#' + color.toString(16).padStart(6, '0'); c.lineWidth = 6; c.strokeRect(4, 4, 248, 88);
+    c.fillStyle = '#053a70'; c.textAlign = 'center'; c.font = '30px "Varela Round", sans-serif'; c.fillText(plate[0], 128, 44); c.font = '20px "Istok Web", sans-serif'; c.fillText(plate[1], 128, 74);
+  });
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.19), new THREE.MeshBasicMaterial({ map: tex })); pl.rotation.y = Math.PI / 2; pl.position.set(0.356, 0.3, 0); g.add(pl);
+  // Coupe : pied, tige avec nœud, vasque évasée à rebord
+  const prof = [[0.001, 0], [0.2, 0], [0.2, 0.04], [0.09, 0.07], [0.045, 0.12], [0.04, 0.28], [0.075, 0.31], [0.04, 0.34], [0.05, 0.38], [0.16, 0.45], [0.25, 0.6], [0.28, 0.76], [0.3, 0.8], [0.27, 0.81], [0.25, 0.78]];
+  const cup = new THREE.Mesh(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 48), metal); cup.position.y = 0.62; cup.castShadow = true; g.add(cup);
+  // Anses courbes de chaque côté
+  [-1, 1].forEach(s => {
+    const c = new THREE.CatmullRomCurve3([[0, 1.36, 0.27], [0, 1.4, 0.4], [0, 1.25, 0.44], [0, 1.12, 0.34], [0, 1.1, 0.2]].map(([a, b, d]) => new THREE.Vector3(a, b, s * d)));
+    const h = new THREE.Mesh(new THREE.TubeGeometry(c, 24, 0.022, 8), metal); g.add(h);
+  });
+  // Étoile qui tourne au-dessus et halo lumineux à la base de la coupe
+  const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.075), metal); star.position.y = 1.58; g.add(star);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.018, 8, 40), new THREE.MeshBasicMaterial({ color: C(color), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+  halo.rotation.x = Math.PI / 2; halo.position.y = 0.66; g.add(halo);
+  animators.push(t => { star.rotation.y = t * 1.5; star.position.y = 1.58 + Math.sin(t * 2) * 0.03; halo.scale.setScalar(1 + Math.sin(t * 2.5) * 0.08); });
+  addCol(x, z, 0.5, FLOOR + 1.8);
+  addPOI({ x: x + 1.4, y: FLOOR, z, r: 1.9, label, labelPos: [x, FLOOR + 2.4, z], size: 1.4, facing: Math.PI / 2, open });
 }
-trophy(HX - HW + 0.8, RZ + 2.6, 0xe8f0f8, 'ICPC · Silver', cards.icpc);
-trophy(HX - HW + 0.8, EDU.z0 - 2.6, 0xffcc33, 'IQM QEC · 1st place', cards.iqm);
+trophy(HX - HW + 0.8, RZ + 2.6, 0xe8f0f8, 'ICPC · Silver', ['ICPC 2024', 'Silver Medal'], cards.icpc);
+trophy(HX - HW + 0.8, EDU.z0 - 2.6, 0xffcc33, 'IQM QEC · 1st place', ['IQM QEC', '1st place · 2026'], cards.iqm);

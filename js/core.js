@@ -21,7 +21,7 @@ export const OPEN = [{ a: 0, h: DOOR }, { a: -Math.PI / 2, h: SIDE }];
 // Couloir de l'aquarium (vers -x) puis salon au bout
 export const CZ = 3, CX0 = -27.84, CX1 = -48, CH = 4.2, RX1 = -68, RZ = 10, RH = 5.5;
 // Couloirs nord et sud depuis le salon : magasin de musique au sud, salle des écoles au nord
-export const HX = -52.5, HW = 2.9;
+export const HX = -52.5, HW = 3.6;
 export const SHOP = { x0: HX - 10, x1: HX + 10, z0: -40, z1: -22, h: 6, door: [HX - 3, HX + 3], doorH: CH };
 export const EDU = { x0: HX - 9.5, x1: HX + 9.5, z0: 22, z1: 36, h: 5.5 };
 export const HALLS = [{ x0: HX - HW, x1: HX + HW, z0: SHOP.z1, z1: -RZ, h: CH }, { x0: HX - HW, x1: HX + HW, z0: RZ, z1: EDU.z0, h: CH }];

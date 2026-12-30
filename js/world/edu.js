@@ -41,9 +41,8 @@ const top = FLOOR + EH + 0.3;
 addSeg(x0, z1, x1, z1, top); addSeg(x0, z0, x0, z1, top); addSeg(x1, z0, x1, z1, top);
 addSeg(x0, z0, dA, z0, top); addSeg(dB, z0, x1, z0, top);
 
-// ---------- Un logo par école sur le mur du fond, pupitre et faisceau de lumière ----------
+// ---------- Un logo par école sur le mur du fond, et son pupitre ----------
 // Gauche → droite vue depuis l'entrée : EPITA, Boston University au centre, Hawaii Pacific University
-const beamMat = new THREE.MeshBasicMaterial({ color: C(0xbff4ff), transparent: true, opacity: 0.09, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
 [[0, HX + 5.6], [1, HX], [2, HX - 5.6]].forEach(([i, x]) => {
   const s = CV.education[i], w = Math.min(3, 1.85 * s.logoAspect);
   logoBoard(s.logo, s.logoAspect, w, x, FLOOR + 2.9, z1 - 0.2, Math.PI);
@@ -55,7 +54,6 @@ const beamMat = new THREE.MeshBasicMaterial({ color: C(0xbff4ff), transparent: t
   });
   const pm = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.72), new THREE.MeshBasicMaterial({ map: plate, transparent: true })); pm.rotation.y = Math.PI; pm.position.set(x, FLOOR + 0.55, z1 - 0.96); pm.renderOrder = 2; room.add(pm);
   box(2.4, 0.04, 0.04, lime, x, FLOOR + 1.02, z1 - 0.95, S);
-  const b = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 1.5, EH - 0.4, 24, 1, true), beamMat); b.position.set(x, FLOOR + EH / 2 - 0.1, z1 - 1.2); b.renderOrder = 3; room.add(b);
   addSeg(x - 1.35, z1 - 0.95, x + 1.35, z1 - 0.95, FLOOR + 1.1);
   addPOI({ x, y: FLOOR, z: z1 - 3.2, r: 2.4, label: s.short, labelPos: [x, FLOOR + 4.55, z1 - 0.3], facing: Math.PI, size: 2.3, open: () => cards.school(i) });
 });
