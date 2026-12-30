@@ -4,7 +4,7 @@ My portfolio as a small interactive 3D world. Walk around, open the glowing labe
 
 Live at **<https://b1l0o.github.io/portfolio/>**.
 
-Built with plain JavaScript ES modules and [three.js](https://threejs.org/) r128 loaded from a CDN. There is no build step and nothing to install.
+Built using Claude Code with plain JavaScript ES modules and [three.js](https://threejs.org/) r128 loaded from a CDN. There is no build step and nothing to install.
 
 ## Run it locally
 
@@ -118,24 +118,6 @@ assets/logos/         organization logos
 ```
 
 To update the content, edit `js/data/cv.js`. The cards, labels, TVs and résumé page all read from it.
-
-## Put it online (GitHub Pages, free)
-
-The site is deployed from the `main` branch of <https://github.com/B1L0o/portfolio> (Settings → Pages → branch `main`, folder `/ (root)`).
-
-To publish a change:
-
-```bash
-python3 tools/stamp.py        # version every module so browsers never mix old and new files
-git add -A && git commit -m "What changed"
-git push
-```
-
-GitHub Pages rebuilds in a minute or two. `tools/stamp.py` writes an import map into `index.html` that adds a content hash to every module URL: GitHub Pages caches each file for 10 minutes, and without it a browser could load a mix of old and new modules and break.
-
-To use your own domain, add it under **Settings → Pages → Custom domain** and create the DNS record your registrar asks for.
-
-Everything is static (no build step, no server), so any static host works the same way (Netlify, Cloudflare Pages, Vercel).
 
 ## Performance and lite mode
 
