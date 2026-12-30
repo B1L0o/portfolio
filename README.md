@@ -1,6 +1,8 @@
 # Robin Paulik — interactive 3D portfolio
 
-A small 3D world in a glossy Frutiger Aero style, built from my résumé. You walk around as **Lumo**, a lime-green jelly character, and open glowing labels to read about my projects, experience and education. A plain-text résumé is one click away for anyone who would rather not play.
+A small 3D world in a glossy Frutiger Aero style, built from my résumé. You walk around as **Lumo**, a lime-green jelly character in a white trucker cap and wraparound sunglasses, and open glowing labels to read about my projects, experience and education. A plain-text résumé is one click away for anyone who would rather not play.
+
+Live at **<https://b1l0o.github.io/portfolio/>**.
 
 Built with plain JavaScript ES modules and [three.js](https://threejs.org/) r128 loaded from a CDN. There is no build step and nothing to install.
 
@@ -21,18 +23,19 @@ Any static server works, for example `npx serve .`. An internet connection is ne
 
 | Area | What you find |
 | --- | --- |
-| **Pavilion** (spawn) | Large white glass pavilion with a mirror floor. Has the About & Contact panel and the parked FPV drone. |
+| **Pavilion** (spawn) | Large white glass pavilion with a mirror floor. Has the About & Contact panel, the parked FPV drone and a teleport booth to Hawaii. |
 | **Projects corridor** | One retro CRT TV per project, with animated screens. Filmed from the side by a fixed, almost-2D camera. |
 | **Lounge** | Hub room linking the corridors. |
 | **Experience** (west hall) | Space-station room with starry walls, floating planets and a rocket. Has one logo and one animated CRT per job (Space Applications Services, EPITA, Sopra Steria). |
-| **Aero Riffs** (south hall) | Music store with guitar walls and amps. Pick up the electric guitar on the live stage, or sit at the keyboard, to play a rhythm game (guitar frets or falling piano keys). |
-| **Tennis wall** (behind the store) | Practice court: hit the ball against the wall and aim for a target that shrinks and moves after every hit, while returns get faster. 3 lives, best score saved. |
-| **Education** (north hall) | EPITA, Boston University and Hawaii Pacific University boards, a floating graduation cap, and a yellow plane that starts a flight around the Earth over Paris, Brussels, Boston and Honolulu. |
-| **Garden** (Parkour tab) | Timed parkour: run through the floating START gate, climb 75 glass platforms that get harder and harder around the garden to the FINISH arch (best time is saved). |
-| **Fountain & beach** | Big three-tier fountain south-east of the pavilion, lake, beach ball. |
-| **Hawaii** | Stylized Aloha Tower (HPU) across the lake, with the ICPC silver trophy. The hoverboard waits right where the Hawaii tab drops you. |
+| **Aero Riffs** (south hall) | Music store with guitar walls and amps. Pick up the electric guitar on the stage, or sit at the keyboard, to play a rhythm game (guitar frets or falling piano keys). |
+| **Tennis wall** (behind the store) | Practice court: hit the ball against the wall and aim for a target that shrinks and moves after every hit, while returns get faster. 3 lives (the game ends and you leave the court after the third miss), best score saved. |
+| **Education** (north hall) | The hall holds two trophies: ICPC silver and the gold cup for 1st place at the IQM QEC Challenge. The room has the EPITA, Boston University and Hawaii Pacific University boards, a floating graduation cap, and a yellow plane that starts a flight around the Earth over Paris, Brussels, Boston and Honolulu. |
+| **Garden** (Parkour tab) | Timed parkour: stepping stones lead from the pavilion to the garden island, then 75 glass platforms get harder and harder up to the FINISH (best time is saved). |
+| **Sea** | The plain is an anime-style animated sea (shimmering light web, foam on the shores, sparkles) around three islands: the house and garden, Hawaii, and the far mountains. You can swim between them. |
+| **Hawaii** | Island with a sparkling lagoon, beach and the stylized Aloha Tower (HPU). Its door is a magic portal back to the pavilion. The hoverboard waits right where the Hawaii tab drops you. |
 
-Use the top bar to jump straight to a section, or **Résumé** for the text version (with a link to `CV.pdf`).
+The room entrances have Frutiger-style sliding glass doors that open as you approach. Use the top bar to jump straight to a section, or **Résumé** for the text version (with a link to `CV.pdf`).
+
 
 ## Controls
 
@@ -45,6 +48,9 @@ Use the top bar to jump straight to a section, or **Résumé** for the text vers
 | `Space` | Jump; press again in the air for a double jump |
 | `Q` / `E` | Side roll |
 | `F` or `Enter` | Open the label you're standing near; otherwise get on or off the hoverboard |
+| `G` | Wave (Lumo turns to the camera and says hi) |
+| `N` | Night mode |
+| `P` | Show or hide the FPS counter |
 | Arrows / mouse drag / wheel | Camera (keep zooming in for a first-person view with Lumo's arms; zoom out to leave it) |
 
 **FPV drone** (mode 2)
@@ -57,14 +63,14 @@ Use the top bar to jump straight to a section, or **Résumé** for the text vers
 | `←` / `→` | Roll |
 | `M` | Switch between Easy and Acro modes |
 | `V` | Turn the analog filter on or off |
-| `R` | Restart from the last ring (or the whole course once finished) |
+| `R` | Restart the whole course |
 | `F` or `Esc` | Land and leave |
 
-Fly through the 23 neon rings; the arrow points to the next one.
+Fly through the 38 rings: 23 outdoors, then down through the pavilion's skylight and through every room to the tennis court. The green arrow points to the next ring (it can be turned off). A hard crash scrambles the video and restarts the course. Once you finish, the drone lands by itself a few seconds later. The start window lets you choose digital (clean) or analog (CRT) video.
 
 **Around-the-world flight**
 
-`A`/`D` steer, `W`/`S` speed up or slow down, `E`/`Q` climb or descend, `Shift` for super speed (wingtip trails appear in tight turns and at full speed). Arrow keys (or mouse drag) move the camera around the plane, the wheel, trackpad pinch or two-finger pinch zooms. A gauge shows speed and latitude/longitude. Countries and US states are separated by small walls and labelled with their names. A green 3D arrow and the minimap show the next city; fly over each beacon to see what I did there. `Esc` leaves.
+`A`/`D` steer, `W`/`S` speed up or slow down, `E`/`Q` climb or descend, `Shift` for super speed (wingtip trails appear in tight turns and at full speed). Arrow keys (or mouse drag) move the camera around the plane, the wheel, trackpad pinch or two-finger pinch zooms. A gauge shows speed and latitude/longitude. Countries and US states are separated by small walls and labelled with their names. A green 3D arrow (can be turned off) and the minimap show the next city; fly over each beacon to see what I did there. The start window offers three cameras: Default (close, tilted), Behind (low, behind the plane) and Top (straight down). `Esc` leaves.
 
 **Guitar / piano rhythm game**
 
@@ -73,6 +79,8 @@ Each game picks one of 10 short original songs at random (the original guitar ri
 **Tennis wall**
 
 `W A S D` move on the baseline, mouse or arrow keys aim at the wall, `Space` (or click / `F`) hits the ball. `Esc` leaves.
+
+Every mini-game opens with a *How to play* window (it can be skipped for good) and starts after a 3-2-1-GO countdown.
 
 On phones and tablets, an on-screen joystick and buttons replace the keyboard.
 
@@ -84,7 +92,11 @@ css/style.css         glass UI, drone OSD, rhythm-game overlay
 js/main.js            entry point and game loop
 js/core.js            world constants, terrain height, collisions, camera zones
 js/scene.js           renderer, sky, lights, shadows
-js/player.js          Lumo: model, walking, jumps, animation
+js/player.js          Lumo: model, walking, jumps, wave emote, animation
+js/gear.js            Lumo's cap and sunglasses
+js/intro.js           How to play windows and 3-2-1-GO countdown
+js/perf.js            room/outdoor culling, shadow pruning, adaptive resolution
+js/audio.js           synthesized sounds (music pad, steps, babble, effects)
 js/board.js           hoverboard
 js/drone.js           FPV drone, ring course, analog filter
 js/riff.js            guitar rhythm game and its synth
@@ -98,8 +110,10 @@ js/interact.js        3D pop-up labels and info cards
 js/cards.js           card contents and the text résumé
 js/data/cv.js         all résumé content (edit this to update the site)
 js/data/models.js     TV model embedded as base64
-js/world/*.js         pavilion, corridor and lounge, shop, education room, space room,
-                      garden, beach, Aloha Tower, terrain
+js/world/*.js         pavilion, corridor and lounge, shop, education room, space room, tennis,
+                      garden and parkour, beach, Aloha Tower, terrain, sea, teleport,
+                      sliding doors, rounded roofs
+tools/stamp.py        versions every module in index.html (run before each deploy)
 assets/logos/         organization logos
 ```
 
@@ -107,23 +121,29 @@ To update the content, edit `js/data/cv.js`. The cards, labels, TVs and résumé
 
 ## Put it online (GitHub Pages, free)
 
-1. Create a repository on GitHub (for example `portfolio`) and push this folder to it:
-   ```bash
-   cd frutiger
-   git init && git add . && git commit -m "Portfolio"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/portfolio.git
-   git push -u origin main
-   ```
-2. On GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch**, branch `main`, folder `/ (root)`, then **Save**.
-3. After a minute the site is live at `https://<your-username>.github.io/portfolio/`.
-4. Optional: to use your own domain, add it under **Settings → Pages → Custom domain** and create the DNS record your registrar asks for.
+The site is deployed from the `main` branch of <https://github.com/B1L0o/portfolio> (Settings → Pages → branch `main`, folder `/ (root)`).
 
-Everything is static (no build step, no server), so any static host works the same way (Netlify, Cloudflare Pages, Vercel). Exclude `CV.pdf` from the repository if you don't want it public, or keep it if the Résumé link should offer it.
+To publish a change:
+
+```bash
+python3 tools/stamp.py        # version every module so browsers never mix old and new files
+git add -A && git commit -m "What changed"
+git push
+```
+
+GitHub Pages rebuilds in a minute or two. `tools/stamp.py` writes an import map into `index.html` that adds a content hash to every module URL: GitHub Pages caches each file for 10 minutes, and without it a browser could load a mix of old and new modules and break.
+
+To use your own domain, add it under **Settings → Pages → Custom domain** and create the DNS record your registrar asks for.
+
+Everything is static (no build step, no server), so any static host works the same way (Netlify, Cloudflare Pages, Vercel).
 
 ## Performance and lite mode
 
-The site starts in **lite mode** automatically on phones, low-memory or low-core machines and software renderers, and switches to it if the frame rate stays under 28 fps. Lite mode turns off shadows and mirror floors, renders at 1× pixel ratio and builds a lighter globe for the flight. Visitors can toggle it on the welcome screen (the choice is remembered), and `?lite=1` / `?lite=0` in the URL forces it.
+- Outdoor scenery is hidden while you are inside the house and drawn only within range outdoors. Rooms stay drawn from anywhere in the house.
+- Small objects don't cast shadows, and the shadow map is 1024 px.
+- The pixel ratio adapts every second to aim for 55-60 fps.
+
+The site starts in **lite mode** automatically on phones, low-memory or low-core machines and software renderers, and switches to it if the frame rate stays under 28 fps. Lite mode turns off shadows, replaces the mirror floors with a cheap glossy look, renders at 1× pixel ratio and builds a lighter globe for the flight. Visitors can toggle it on the welcome screen (the choice is remembered), and `?lite=1` / `?lite=0` in the URL forces it. Press `P` for the FPS counter.
 
 ## Credits
 
@@ -131,5 +151,5 @@ The site starts in **lite mode** automatically on phones, low-memory or low-core
 - Country shapes and borders on the flight globe: [Natural Earth](https://www.naturalearthdata.com/) 1:110m admin-0 countries and admin-1 US states (public domain).
 - Fonts: Varela Round, Istok Web and VT323 from Google Fonts.
 - Low-poly CRT TV model: PS1-style asset (source in `old-crt-tv-psxps1-style-low-poly/`). **Before publishing: add the author's name, link and license from the page you downloaded it from** (the file itself carries no author info).
-- Organization logos belong to their respective owners (Boston University, EPITA, Hawaii Pacific University, IQM, Sopra Steria, Space Applications Services).
-- Everything else (Lumo, the world, the music and the rhythm-game riff) was made for this site.
+- Organization logos belong to their respective owners (Boston University, EPITA, Hawaii Pacific University, ICPC Foundation, IQM, Sopra Steria, Space Applications Services).
+- Everything else (Lumo, the world, the sea shader, the music, the sound effects and the rhythm-game riff) was made for this site.
