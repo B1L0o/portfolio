@@ -13,7 +13,7 @@ import './world/sea.js';
 import './world/pavilion.js';
 import './world/garden.js';
 import { START, parkourIntro } from './world/parkour.js';
-import { howTo, isHowToOpen, isCounting, tickIntro } from './intro.js';
+import { isHowToOpen, isCounting, tickIntro } from './intro.js';
 import { isTennis, enterTennis, exitTennis, updateTennis, TENNIS_SPOT } from './world/tennis.js';
 import './world/interior.js';
 import { updateBall } from './world/beach.js';
@@ -175,7 +175,7 @@ function frame() {
   else if (plane && isFlightOn()) droneSpeed = updateFlight(gdt, t, mv) * 60;
   else if (playing) {
     if (poi && input.interact) { const c = poi.open(); if (c) openCard(c); input.mount = false; }
-    if (input.mount) { if (isRiding()) dismountBoard(); else if (nearBoard) howTo('board', mountBoard, true); }
+    if (input.mount) { if (isRiding()) dismountBoard(); else if (nearBoard) mountBoard(); }
     if (isRiding()) {
       st = updateBoard(dt, t, mv);
       P.pos.copy(B.pos); P.pos.y -= 0.9;

@@ -218,7 +218,8 @@ export function animateLumo(dt, t, { moving, fast, riding, roll = 0, crouch = 0,
     return;
   }
   if (riding) {
-    // Posture de surf : de profil, bras écartés, on se penche avec la planche
+    // Posture de surf : de profil, bras écartés, on se penche avec la planche ; la tête regarde devant la planche
+    head.rotation.y += (-Math.PI / 2 - head.rotation.y) * damp(8, dt);
     body.position.y = 0;
     body.rotation.set(-roll * 0.9, 0, 0);
     armL.rotation.x = Math.sin(t * 2.1) * 0.12; armR.rotation.x = -armL.rotation.x;
@@ -226,6 +227,7 @@ export function animateLumo(dt, t, { moving, fast, riding, roll = 0, crouch = 0,
     armR.rotation.z += (1.25 + roll * 0.5 - armR.rotation.z) * damp(10, dt);
     return;
   }
+  head.rotation.y += (0 - head.rotation.y) * damp(8, dt);   // tête de nouveau dans l'axe une fois descendu de la planche
   const s = Math.sin(P.phase);
   body.position.y = Math.abs(Math.sin(P.phase)) * (fast ? 0.22 : 0.14);
   armL.rotation.x = -s * (fast ? 1.3 : 0.8); armR.rotation.x = s * (fast ? 1.3 : 0.8);

@@ -5,8 +5,6 @@ import { whiteGloss, canvasTex } from '../materials.js';
 import { BA, bp, palm } from './beach.js';
 import { box } from './common.js';
 import { mergeStatic } from '../merge.js';
-import { addPOI } from '../interact.js';
-import { cards } from '../cards.js';
 
 const [tx, tz] = bp(BA + 1.75, LAKE.r + 10);
 const ty = H(tx, tz);
@@ -114,4 +112,3 @@ addCol(tx, tz, 6.6, ty + 40);
 });
 
 const fx = Math.sin(face), fz = Math.cos(face);
-addPOI({ x: tx + fx * 8, y: ty, z: tz + fz * 8, r: 3.5, label: 'Aloha Tower · Hawaii Pacific University', labelPos: [tx + fx * 5.9, ty + 8.4, tz + fz * 5.9], facing: face, size: 3.2, open: () => cards.school(2) });
